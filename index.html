@@ -632,7 +632,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       code: "TW stock / ETF code", codePh: "2330 or 0056", fill: "Fill price & dividend",
       tickIntro: "Fills buy price (latest close) and annual dividend (cash paid in the last 12 months) on both calculator tabs, and loads the Stock detail tab. Data: FinMind.",
       tickBad: "Enter a TW code like 2330 or 0056.", tickLoading: "Looking up {0}…", tickFail: "Lookup failed: {0}. Enter numbers by hand.",
-      tickClose: " · close ", tickDiv: ") · dividend ", tickPay: " ({0} payout{1} in 12 mo) · yield ",
+      tickClose: " · close ", tickLive: " · live ", tickDiv: ") · dividend ", tickPay: " ({0} payout{1} in 12 mo) · yield ",
       tabBuyin: "Buy-in calculator", tabRec: "Recommended price", tabDetail: "Stock detail",
       holding: "Current holding", planned: "Planned buy-in", dividend: "Dividend",
       shares: "Shares", avgPrice: "Avg price", buyPrice: "Buy price", annDiv: "Annual dividend per share",
@@ -655,7 +655,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       anyAmount: "Any amount", mustAtOrBelow: "✗ buy price must be at or below {0}", mustBelow: "✗ buy price must be below {0}",
       covers: "✓ your plan covers it", moreThan: "✗ {0} more than planned",
       detEmpty: "Enter a TW stock or ETF code above and press the button to see its details here.",
-      curPrice: "Current price", closeOn: " · close ", maxBuyFor: "Max buy for {0}% yield", maxBuyN: "Last 12 months' cash dividend ÷ {0}%",
+      curPrice: "Current price", closeOn: " · close ", liveOn: " · live {0} · ", maxBuyFor: "Max buy for {0}% yield", maxBuyN: "Last 12 months' cash dividend ÷ {0}%",
       tgtDn: "Lower target yield by 0.5%", tgtUp: "Raise target yield by 0.5%",
       nowBelow: "✓ now {0} below it", nowAbove: "✗ now {0} ({1}) above", noDiv12: "No dividend in the last 12 months", na: "n/a",
       yldN: "{0} cash in the last 12 months ({1} payout{2}) ÷ price",
@@ -753,7 +753,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       code: "台股 / ETF 代號", codePh: "例如 2330 或 0056", fill: "帶入股價與股利",
       tickIntro: "將買進價（最新收盤價）與年股利（近 12 個月現金股利）帶入兩個試算分頁，並載入個股資訊分頁。資料來源：FinMind。",
       tickBad: "請輸入台股代號，例如 2330 或 0056。", tickLoading: "查詢 {0} 中…", tickFail: "查詢失敗：{0}。請手動輸入數字。",
-      tickClose: " · 收盤 ", tickDiv: "）· 股利 ", tickPay: "（近 12 個月配 {0} 次）· 殖利率 ",
+      tickClose: " · 收盤 ", tickLive: " · 即時 ", tickDiv: "）· 股利 ", tickPay: "（近 12 個月配 {0} 次）· 殖利率 ",
       tabBuyin: "加碼試算", tabRec: "建議買價", tabDetail: "個股資訊",
       holding: "目前持股", planned: "計畫加碼", dividend: "股利",
       shares: "股數", avgPrice: "均價", buyPrice: "買進價", annDiv: "每股年股利",
@@ -776,7 +776,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       anyAmount: "任何數量", mustAtOrBelow: "✗ 買進價需不高於 {0}", mustBelow: "✗ 買進價需低於 {0}",
       covers: "✓ 計畫股數足夠", moreThan: "✗ 比計畫多 {0} 股",
       detEmpty: "在上方輸入台股或 ETF 代號並按下按鈕，即可在此查看個股資訊。",
-      curPrice: "目前股價", closeOn: " · 收盤 ", maxBuyFor: "殖利率 {0}% 的最高買價", maxBuyN: "近 12 個月現金股利 ÷ {0}%",
+      curPrice: "目前股價", closeOn: " · 收盤 ", liveOn: " · 即時 {0} · ", maxBuyFor: "殖利率 {0}% 的最高買價", maxBuyN: "近 12 個月現金股利 ÷ {0}%",
       tgtDn: "目標殖利率減 0.5%", tgtUp: "目標殖利率加 0.5%",
       nowBelow: "✓ 目前低於此價 {0}", nowAbove: "✗ 目前高於此價 {0}（{1}）", noDiv12: "近 12 個月沒有配息", na: "無",
       yldN: "近 12 個月現金股利 {0}（配 {1} 次）÷ 股價",
@@ -929,7 +929,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     return out;
   }
 
-  // par value changes (e.g. NT$10 -> NT$1) and splits change the share; scale earlier prices and dividends to today's share
+  // par value changes (e.g. NT$10 -> NT$1) and splits change the share; scale earlier prices and dividends to today's share.
+  // SplitPrice is fetched with one retry and no fallback: a missed par change would inflate old dividends 10x (5904).
   const parsOf = pv => pv.filter(x => x.before_price > 0 && x.after_price > 0)
     .map(x => ({ date: x.date, type: x.type, k: +(x.after_price / x.before_price).toFixed(4) }));
   const adjOf = pars => date => pars.reduce((f, p) => date < p.date ? f * p.k : f, 1);
@@ -951,7 +952,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     const [px, dv, pv] = await Promise.all([
       fm("TaiwanStockPrice", code, iso(new Date(Date.now() - 14 * 864e5))),
       fm("TaiwanStockDividend", code, iso(new Date(Date.now() - 800 * 864e5))),
-      fm("TaiwanStockSplitPrice", code, "1990-01-01").catch(() => [])
+      fm("TaiwanStockSplitPrice", code, "1990-01-01").catch(() => fm("TaiwanStockSplitPrice", code, "1990-01-01"))
     ]);
     const last = px.filter(x => x.close > 0).pop();
     if (!last) throw new Error("no price data for " + code);
@@ -965,7 +966,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       fm("TaiwanStockPrice", code, "1990-01-01"),   // full daily history: current price + all-time high/low
       fm("TaiwanStockDividend", code, "1990-01-01"), // full dividend history: yield, years paid, averages
       fm("TaiwanStockPER", code, iso(new Date(Date.now() - 30 * 864e5))).catch(() => []), // exchange-published P/E, P/B
-      fm("TaiwanStockSplitPrice", code, "1990-01-01").catch(() => []) // par value changes, splits, reverse splits
+      fm("TaiwanStockSplitPrice", code, "1990-01-01").catch(() => fm("TaiwanStockSplitPrice", code, "1990-01-01")) // par value changes, splits, reverse splits
     ]);
     const pars = parsOf(pv), adj = adjOf(pars);
     const days = px.filter(x => x.close > 0).map(x => { const f = adj(x.date); return f === 1 ? x : { ...x, close: x.close * f, max: x.max * f, min: x.min * f }; });
@@ -1065,6 +1066,18 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     if (!r.ok || !j.items) throw new Error(j.error || "HTTP " + r.status);
     return { ...j, items: j.items.map(x => ({ link: "https://news.cnyes.com/news/id/" + x.id, title: x.title, date: twTime(x.at), source: "鉅亨網" + (x.cat ? " · " + x.cat : "") })) };
   }
+  // live quote from TWSE through the same Worker; null when the relay or the market has nothing
+  async function liveOf(code) {
+    if (!NEWS_RELAY) return null;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const r = await fetch(NEWS_RELAY + "?" + new URLSearchParams({ quote: code }), { signal: ctl.signal });
+      const j = await r.json();
+      return r.ok && j.price > 0 && j.date ? j : null;
+    } catch (e) { return null; } finally { clearTimeout(timer); }
+  }
+  // use the live price when it is newer than FinMind's last close
+  const withLive = (r, lv) => lv && lv.date >= r.date ? { ...r, close: lv.price, prev: lv.date > r.date ? r.close : (lv.prev || r.prev), date: lv.date, time: lv.time, live: true } : r;
   const isForum = x => /\/forum\/|ptt\.cc|股市爆料同學會/.test(x.link + x.title);
 
   // budget -> shares at the current price, after TW broker fee (0.1425%, min NT$20)
@@ -1187,7 +1200,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         o.splitTip = r.pars.length ? t("splitTip", r.pars.map(p => t("splitEv", p.date, t(p.type || "分割"), p.k)).join(t("listSep"))) : "";
         o.px = money(r.close);
         const ch = r.close - r.prev;
-        o.pxD = signed(ch, money) + " (" + signed(r.prev ? ch / r.prev * 100 : 0, x => x.toFixed(2)) + "%)" + t("closeOn") + r.date;
+        o.pxD = signed(ch, money) + " (" + signed(r.prev ? ch / r.prev * 100 : 0, x => x.toFixed(2)) + "%)" + (r.live ? t("liveOn", r.time ? r.time.slice(0, 5) : "") : t("closeOn")) + r.date;
         o.pxC = dir(ch);
         o.yld = pct(r.close > 0 ? d / r.close : 0);
         o.yldN = t("yldN", money(d), r.n, plural(r.n));
@@ -1645,6 +1658,13 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           } catch (err) { /* rate limit or network: keep the saved price, try again next visit */ }
           finally { wlBusy.delete("p" + w.code); }
         }));
+        // during the day, lay the live price over the saved close (the Worker caches each quote for 15 s)
+        await Promise.all(watch.value.map(async w => {
+          const lv = await liveOf(w.code), i = watch.value.findIndex(x => x.code === w.code);
+          if (!lv || i < 0 || lv.date < (watch.value[i].date || "")) return;
+          const div = watch.value[i].div;
+          watch.value[i] = { ...watch.value[i], close: lv.price, date: lv.date, yield: div != null && lv.price > 0 ? +(div / lv.price).toFixed(6) : null };
+        }));
         const weekAgo = iso(new Date(Date.now() - 7 * 864e5));
         for (const w of watch.value) {
           const f = wlFin.value[w.code];
@@ -1744,7 +1764,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         if (k.kind === "loading") return [{ s: t("tickLoading", k.code) }];
         if (k.kind === "fail") return [{ s: t("tickFail", k.msg) }];
         const r = k.r, d = +r.div.toFixed(3);
-        return [{ s: (r.name ? r.name + " " : "") + r.code + t("tickClose") }, { s: money(r.close), b: true },
+        return [{ s: (r.name ? r.name + " " : "") + r.code + t(r.live ? "tickLive" : "tickClose") }, { s: money(r.close), b: true },
           { s: (lang.value === "zh" ? "（" : " (") + r.date + t("tickDiv") }, { s: money(d), b: true },
           { s: t("tickPay", r.n, plural(r.n)) }, { s: pct(r.close > 0 ? d / r.close : 0), b: true }];
       });
@@ -1753,8 +1773,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         if (!CODE_RE.test(code)) { tick.value = { kind: "bad" }; return; }
         loading.value = true; tick.value = { kind: "loading", code };
         try {
-          const r = await lookup(code);
-          const d = +r.div.toFixed(3);
+          const [r0, lv] = await Promise.all([lookup(code), liveOf(code)]);
+          const r = withLive(r0, lv), d = +r.div.toFixed(3);
           f1.p = f2.p = r.close;
           f1.d = f2.d = d;
           R.value = r; splitOpen.value = false; tipY.value = null;
