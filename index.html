@@ -675,7 +675,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       tabWatch: "Watchlist", tabNews: "News", newsEmpty: "Look up a TW stock code above to see its recent news here.", newsLoading: "Loading news for {0}…", newsFail: "Couldn't load news: {0}", newsNone: "No news for {0} in the last {1} days.", newsN: "{0} articles · last {1} days ({2} to {3})", newsHideForum: "Hide forum posts ({0})", newsMore: "Load {0} more days", newsSrc: "News via FinMind · links open the original site", newsSrcC: "News from 鉅亨網 (cnyes) · links open the article", newsNc: "{0} of {1} articles", newsNoneC: "鉅亨網 has no news for {0}.", newsMoreC: "Load 30 more", wlExport: "Export JSON", wlImport: "Import JSON", wlEmpty: "Stocks you look up are added here automatically. Click a row to open its details.",
       wlCode: "Code", wlName: "Name", wlPrice: "Price", wlDate: "As of", wlCount: "{0} stock{1} · click a row to open its details", wlRemove: "Remove {0}",
       wlBud: "Compare with a budget (NT$)", wlBudEnter: "Enter a budget to see how many shares, what it costs and the yearly dividend for each stock.",
-      wlBudN: "Shares at each stock's saved price incl. 0.1425% fee (min NT$20); dividend = last 12 months per share × shares. #1 pays the most. Refresh a price by clicking its row.",
+      wlBudN: "Shares at each stock's latest close incl. 0.1425% fee (min NT$20); dividend = last 12 months per share × shares. #1 pays the most. Prices refresh once a day when you open this tab.",
       wlRank: "Rank", wlLiq: "Liquidity", wlLiab: "Liability",
       wlGreen: "healthy", wlAmber: "watch", wlRed: "weak", wlGrey: "no data / no standard", wlNoFin: "No financial statements (ETF) or not loaded yet",
       wlLiqT: "Liquidity score {0}/100, {1} · balance sheet {2}", wlNoStd: "No sector standard · balance sheet {0}", wlSortBest: "Sort best first", wlSortList: "Back to list order", wlYoc: "{0} on cost",
@@ -796,7 +796,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       tabWatch: "追蹤清單", tabNews: "新聞", newsEmpty: "在上方查詢台股代號，即可在此查看近期新聞。", newsLoading: "正在載入 {0} 的新聞…", newsFail: "無法載入新聞：{0}", newsNone: "{0} 近 {1} 天沒有新聞。", newsN: "{0} 則 · 近 {1} 天（{2} 至 {3}）", newsHideForum: "隱藏論壇貼文（{0}）", newsMore: "再載入 {0} 天", newsSrc: "新聞來源 FinMind · 連結開啟原網站", newsSrcC: "新聞來源 鉅亨網 · 連結開啟原文", newsNc: "{0} / {1} 則", newsNoneC: "鉅亨網沒有 {0} 的新聞。", newsMoreC: "再載入 30 則", wlExport: "匯出 JSON", wlImport: "匯入 JSON", wlEmpty: "查詢過的股票會自動加入這裡。點選一列即可查看個股資訊。",
       wlCode: "代號", wlName: "名稱", wlPrice: "股價", wlDate: "資料日期", wlCount: "共 {0} 檔 · 點選一列查看個股資訊", wlRemove: "移除 {0}",
       wlBud: "以相同預算比較（新台幣）", wlBudEnter: "輸入預算，即可看到每檔可買股數、成本與年股利。",
-      wlBudN: "以各檔儲存的股價計算，含 0.1425% 手續費（最低 20 元）；年股利 = 近 12 個月每股股利 × 股數。第 1 名領最多。點選該列可更新股價。",
+      wlBudN: "以各檔最新收盤價計算，含 0.1425% 手續費（最低 20 元）；年股利 = 近 12 個月每股股利 × 股數。第 1 名領最多。開啟此分頁時，股價每天自動更新一次。",
       wlRank: "排名", wlLiq: "流動性", wlLiab: "負債比",
       wlGreen: "健康", wlAmber: "留意", wlRed: "偏弱", wlGrey: "無資料／無標準", wlNoFin: "沒有財報（ETF）或尚未載入",
       wlLiqT: "流動性分數 {0}／100，{1} · 財報 {2}", wlNoStd: "尚無產業標準 · 財報 {0}", wlSortBest: "依最佳排序", wlSortList: "恢復清單順序", wlYoc: "成本殖利率 {0}",
@@ -929,6 +929,36 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     return out;
   }
 
+  // par value changes (e.g. NT$10 -> NT$1) and splits change the share; scale earlier prices and dividends to today's share
+  const parsOf = pv => pv.filter(x => x.before_price > 0 && x.after_price > 0)
+    .map(x => ({ date: x.date, type: x.type, k: +(x.after_price / x.before_price).toFixed(4) }));
+  const adjOf = pars => date => pars.reduce((f, p) => date < p.date ? f * p.k : f, 1);
+  // cash payouts, dated by ex-dividend day
+  const paysOf = (dv, adj) => { const today = iso(new Date()); return dv.map(x => { const ex = x.CashExDividendTradingDate || x.date; return { ex, cash: ((x.CashEarningsDistribution || 0) + (x.CashStatutorySurplus || 0)) * adj(ex) }; })
+    .filter(x => x.cash > 0 && x.ex <= today).sort((a, b) => a.ex < b.ex ? -1 : 1); };
+  // last 12 months; ex-dates drift a few days, so a 365-day window can catch the same monthly/quarterly slot twice
+  // (00937B: 2025-10-20 and 2026-10-19). Drop the oldest while the window spans nearly a full year past the usual gap.
+  function ttmOf(pays) {
+    const day = d => Date.parse(d) / 864e5, yearAgo = iso(new Date(Date.now() - 365 * 864e5));
+    const ttm = pays.filter(x => x.ex >= yearAgo);
+    const gaps = pays.filter(x => x.ex >= iso(new Date(Date.now() - 730 * 864e5))).map((x, i, a) => i ? day(x.ex) - day(a[i - 1].ex) : null).filter(g => g > 0).sort((a, b) => a - b);
+    const gap = gaps.length ? gaps[gaps.length >> 1] : 365;
+    while (ttm.length > 1 && day(ttm[ttm.length - 1].ex) - day(ttm[0].ex) > 365 - gap / 2) ttm.shift();
+    return ttm;
+  }
+  // watchlist refresh: latest close + last-12-month dividend only (3 small requests instead of a full lookup)
+  async function quoteOf(code) {
+    const [px, dv, pv] = await Promise.all([
+      fm("TaiwanStockPrice", code, iso(new Date(Date.now() - 14 * 864e5))),
+      fm("TaiwanStockDividend", code, iso(new Date(Date.now() - 800 * 864e5))),
+      fm("TaiwanStockSplitPrice", code, "1990-01-01").catch(() => [])
+    ]);
+    const last = px.filter(x => x.close > 0).pop();
+    if (!last) throw new Error("no price data for " + code);
+    const ttm = ttmOf(paysOf(dv, adjOf(parsOf(pv))));
+    return { close: last.close, date: last.date, div: +ttm.reduce((a, b) => a + b.cash, 0).toFixed(3) };
+  }
+
   async function lookup(code) {
     const [info, px, dv, per, pv] = await Promise.all([
       fm("TaiwanStockInfo", code, "1990-01-01").catch(() => []),
@@ -937,24 +967,11 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       fm("TaiwanStockPER", code, iso(new Date(Date.now() - 30 * 864e5))).catch(() => []), // exchange-published P/E, P/B
       fm("TaiwanStockSplitPrice", code, "1990-01-01").catch(() => []) // par value changes, splits, reverse splits
     ]);
-    // par value changes (e.g. NT$10 -> NT$1) and splits change the share; scale earlier prices and dividends to today's share
-    const pars = pv.filter(x => x.before_price > 0 && x.after_price > 0)
-      .map(x => ({ date: x.date, type: x.type, k: +(x.after_price / x.before_price).toFixed(4) }));
-    const adj = date => pars.reduce((f, p) => date < p.date ? f * p.k : f, 1);
+    const pars = parsOf(pv), adj = adjOf(pars);
     const days = px.filter(x => x.close > 0).map(x => { const f = adj(x.date); return f === 1 ? x : { ...x, close: x.close * f, max: x.max * f, min: x.min * f }; });
     const last = days[days.length - 1];
     if (!last) throw new Error("no price data for " + code);
-    const today = iso(new Date()), yearAgo = iso(new Date(Date.now() - 365 * 864e5));
-    // cash payouts, dated by ex-dividend day
-    const pays = dv.map(x => { const ex = x.CashExDividendTradingDate || x.date; return { ex, cash: ((x.CashEarningsDistribution || 0) + (x.CashStatutorySurplus || 0)) * adj(ex) }; })
-      .filter(x => x.cash > 0 && x.ex <= today).sort((a, b) => a.ex < b.ex ? -1 : 1);
-    // last 12 months; ex-dates drift a few days, so a 365-day window can catch the same monthly/quarterly slot twice
-    // (00937B: 2025-10-20 and 2026-10-19). Drop the oldest while the window spans nearly a full year past the usual gap.
-    const day = d => Date.parse(d) / 864e5;
-    const ttm = pays.filter(x => x.ex >= yearAgo);
-    const gaps = pays.filter(x => x.ex >= iso(new Date(Date.now() - 730 * 864e5))).map((x, i, a) => i ? day(x.ex) - day(a[i - 1].ex) : null).filter(g => g > 0).sort((a, b) => a - b);
-    const gap = gaps.length ? gaps[gaps.length >> 1] : 365;
-    while (ttm.length > 1 && day(ttm[ttm.length - 1].ex) - day(ttm[0].ex) > 365 - gap / 2) ttm.shift();
+    const pays = paysOf(dv, adj), ttm = ttmOf(pays);
     let hi = days[0], lo = days[0];
     days.forEach(x => { if (x.max > hi.max) hi = x; if (x.min > 0 && x.min < lo.min) lo = x; });
     return {
@@ -1618,6 +1635,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       on(wlFin, v => store.set("wlFin", JSON.stringify(v)), { deep: true });
       on([tab, () => watch.value.map(w => w.code).join()], async () => {
         if (tab.value !== "watch") return;
+        // saved prices go stale: refresh each stock's close and dividend once a day (Taipei date)
+        const twToday = iso(new Date(Date.now() + 8 * 36e5));
+        await Promise.all(watch.value.filter(w => w.pAt !== twToday && !wlBusy.has("p" + w.code)).map(async w => {
+          wlBusy.add("p" + w.code);
+          try {
+            const qt = await quoteOf(w.code), i = watch.value.findIndex(x => x.code === w.code);
+            if (i >= 0) watch.value[i] = { ...watch.value[i], ...qt, yield: qt.close > 0 ? +(qt.div / qt.close).toFixed(6) : null, pAt: twToday };
+          } catch (err) { /* rate limit or network: keep the saved price, try again next visit */ }
+          finally { wlBusy.delete("p" + w.code); }
+        }));
         const weekAgo = iso(new Date(Date.now() - 7 * 864e5));
         for (const w of watch.value) {
           const f = wlFin.value[w.code];
@@ -1665,7 +1692,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       const removeWatch = code => { watch.value = watch.value.filter(x => x.code !== code); wlMsg.value = null; };
       function addWatch(r) {
         const d = +r.div.toFixed(3);
-        const row = { code: r.code, name: r.name || "", close: r.close, yield: r.close > 0 ? +(d / r.close).toFixed(6) : null, div: d, date: r.date, inds: r.inds || [] };
+        const row = { code: r.code, name: r.name || "", close: r.close, yield: r.close > 0 ? +(d / r.close).toFixed(6) : null, div: d, date: r.date, inds: r.inds || [], pAt: iso(new Date(Date.now() + 8 * 36e5)) };
         const i = watch.value.findIndex(x => x.code === r.code);
         if (i >= 0) watch.value[i] = { ...watch.value[i], ...row }; else watch.value.unshift(row);
       }
