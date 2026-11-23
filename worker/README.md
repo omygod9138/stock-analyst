@@ -11,3 +11,9 @@
 5. Put that URL in `NEWS_RELAY` in `index.html` (or send it to Claude).
 
 With `NEWS_RELAY` empty, or if the Worker is down, the News tab falls back to FinMind.
+
+## ETF holdings (`?etf=0056`)
+
+The Financials tab shows an ETF's full holdings (MoneyDJ 全部持股 page, relayed because it has no CORS). Redeploying the Worker code above adds the route.
+
+Optional, for share changes vs the previous date across all your devices: **Workers & Pages → KV → Create namespace** (e.g. `etf-history`), then in the Worker **Settings → Bindings → Add → KV namespace**, variable name `ETF_KV`, pick that namespace, **Deploy**. Without it, the page still compares against the last different date this browser has seen.

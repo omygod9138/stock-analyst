@@ -6,8 +6,13 @@
 // It also relays TWSE's live quote (the 個股即時報價 feed), which likewise blocks other sites:
 //   GET https://<your-worker>.workers.dev/?quote=0056
 //   -> { code, name, price, prev, open, high, low, date, time, at }   (price = last trade, or best bid before the first trade)
+// And an ETF's full holdings (MoneyDJ 全部持股 page, which has no CORS):
+//   GET https://<your-worker>.workers.dev/?etf=0056
+//   -> { code, date, items: [{ n, c, w, sh }], prev: { date, items } | null }   (w = weight %, sh = shares held, c = stock code or "")
+//   prev = the previous trading date's holdings, kept in the optional KV namespace bound as ETF_KV (see README).
 const FEED = "https://api.cnyes.com/media/api/v1/newslist/TWS:{code}:STOCK/symbolNews";
 const MIS = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp";
+const MDJ = "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfId={code}.TW";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
 
 export default {
@@ -15,6 +20,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const u0 = new URL(req.url);
     if (u0.searchParams.has("quote")) return quote((u0.searchParams.get("quote") || "").toUpperCase());
+    if (u0.searchParams.has("etf")) return etf((u0.searchParams.get("etf") || "").toUpperCase(), env, ctx, u0.origin);
     const u = u0, code = (u.searchParams.get("code") || "").toUpperCase(), page = Math.max(1, Math.min(50, +u.searchParams.get("page") || 1));
     if (!/^[0-9A-Z]{4,6}$/.test(code)) return json({ error: "bad code" }, 400);
 
@@ -52,4 +58,37 @@ async function quote(code) {
     code, name: x.n || "", price: n(x.z) ?? bid ?? ask, prev: n(x.y), open: n(x.o), high: n(x.h), low: n(x.l),
     date: x.d ? x.d.slice(0, 4) + "-" + x.d.slice(4, 6) + "-" + x.d.slice(6, 8) : null, time: x.t || null, at: +x.tlong || null
   }, 200, { "cache-control": "public, max-age=15" });
+}
+
+// MoneyDJ's all-holdings table: <td class="col05">name(code.TW)</td><td class="col06">weight</td><td class="col07">shares</td>
+async function etf(code, env, ctx, origin) {
+  if (!/^[0-9]{4,6}[A-Z]?$/.test(code)) return json({ error: "bad code" }, 400);
+  const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request(origin + "/?etf=" + code);
+  const hit = cache && await cache.match(key);
+  if (hit) return hit;
+
+  const r = await fetch(MDJ.replace("{code}", code), { headers: { "user-agent": "Mozilla/5.0", "accept-language": "zh-TW" } });
+  if (!r.ok) return json({ error: "moneydj HTTP " + r.status }, 502);
+  const h = await r.text(), dm = h.match(/資料日期：(\d{4})\/(\d{2})\/(\d{2})/);
+  const strip = x => x.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").trim();
+  const items = [...h.matchAll(/<td class="col05">([\s\S]*?)<\/td>\s*<td class="col06">([\s\S]*?)<\/td>\s*<td class="col07">([\s\S]*?)<\/td>/g)].map(m => {
+    const full = strip(m[1]), sm = full.match(/^(.*)\(([0-9A-Z]{4,6})\.TWO?\)$/), sh = parseFloat(strip(m[3]).replace(/,/g, ""));
+    return { n: sm ? sm[1].trim() : full, c: sm ? sm[2] : "", w: parseFloat(strip(m[2])) || 0, sh: isFinite(sh) ? sh : null };
+  });
+  if (!dm || !items.length) return json({ error: "no holdings for " + code }, 404);
+  const date = dm[1] + "-" + dm[2] + "-" + dm[3];
+
+  // history: keep the latest two distinct dates per ETF in KV (if bound)
+  let prev = null;
+  if (env && env.ETF_KV) {
+    try {
+      const st = JSON.parse(await env.ETF_KV.get("h:" + code) || "null") || {};
+      if (st.cur && st.cur.date < date) { prev = st.cur; await env.ETF_KV.put("h:" + code, JSON.stringify({ cur: { date, items }, prev })); }
+      else if (st.cur && st.cur.date === date) prev = st.prev || null;
+      else if (!st.cur) await env.ETF_KV.put("h:" + code, JSON.stringify({ cur: { date, items }, prev: null }));
+    } catch (e) { /* KV hiccup: answer without history */ }
+  }
+  const res = json({ code, date, items, prev, kv: !!(env && env.ETF_KV) }, 200, { "cache-control": "public, max-age=1800" });
+  if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
 }

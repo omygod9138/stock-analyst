@@ -204,6 +204,25 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .news .meta { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
 .news .meta b { font: 500 12px var(--f-mono); color: var(--muted); }
 .news-more { margin-top: 12px; }
+/* ETF holdings: weight bars inline in the table, top buys/sells side by side */
+.etf-chg { display: flex; gap: 10px; }
+.etf-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .etf-moves { grid-template-columns: 1fr; } }
+.etf-mv { display: flex; justify-content: space-between; gap: 10px; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 2px; font: 500 14px var(--f-body); color: var(--fg); cursor: pointer; text-align: left; }
+.etf-mv b { font: 600 13px var(--f-mono); white-space: nowrap; display: grid; justify-items: end; }
+.etf-mv b small { font-weight: 400; font-size: 11px; }
+.etf-mv:hover:not(:disabled) span { color: var(--accent); }
+.etf-mv small, .etf-t small { color: var(--muted); font: 400 12px var(--f-mono); }
+.etf-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px; }
+.etf-nm { background: none; border: 0; padding: 0; font: 500 14px var(--f-body); color: var(--fg); cursor: pointer; text-align: left; }
+.etf-nm:hover:not(:disabled) { color: var(--accent); text-decoration: underline; }
+.etf-nm:disabled { cursor: default; }
+.etf-w { position: relative; min-width: 80px; }
+.etf-d small { display: block; font-size: 11px; opacity: .8; }
+.etf-w i { position: absolute; right: 8px; top: 50%; height: 18px; transform: translateY(-50%); background: var(--accent); opacity: .16; border-radius: 3px; max-width: calc(100% - 16px); }
+.etf-w span { position: relative; }
+.etf-t tr.out td { opacity: .6; } .etf-t tr.out .etf-nm { text-decoration: line-through; }
+@media (max-width: 520px) { .etf-t .etf-sh { display: none; } .etf-t td, .etf-t th { padding: 8px 4px; } .etf-w { min-width: 60px; } .etf-t td { font-size: 13px; } }
 /* financials: yearly net income columns, liabilities/equity meter */
 .fbars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: end; height: 170px; margin-top: 12px; border-bottom: 1px solid var(--line); }
 .fbar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
@@ -275,107 +294,6 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     <button v-for="(k, i) in TABS" :key="k" class="tab" role="tab" :id="'tab-' + k" :aria-controls="'pane-' + k"
       :aria-selected="tab === k" :tabindex="tab === k ? 0 : -1" @click="tab = k"
       @keydown.right.prevent="moveTab(i, 1)" @keydown.left.prevent="moveTab(i, -1)">{{ t(TAB_LABEL[k]) }}</button>
-  </div>
-
-  <div class="grid" id="pane-buyin" role="tabpanel" aria-labelledby="tab-buyin" :hidden="tab !== 'buyin'">
-    <form class="panel" autocomplete="off" @submit.prevent>
-      <fieldset>
-        <legend>{{ t('holding') }}</legend>
-        <div class="row2">
-          <label for="s"><span>{{ t('shares') }}</span><input id="s" type="number" inputmode="decimal" min="0" step="any" v-model="f1.s"></label>
-          <label for="a"><span>{{ t('avgPrice') }}</span><input id="a" type="number" inputmode="decimal" min="0" step="any" v-model="f1.a"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>{{ t('planned') }}</legend>
-        <div class="row2">
-          <label for="b"><span>{{ t('shares') }}</span><input id="b" type="number" inputmode="decimal" min="0" step="any" v-model="f1.b"></label>
-          <label for="p"><span>{{ t('buyPrice') }}</span><input id="p" type="number" inputmode="decimal" min="0" step="any" v-model="f1.p"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>{{ t('dividend') }}</legend>
-        <label for="d"><span>{{ t('annDiv') }}</span><input id="d" type="number" inputmode="decimal" min="0" step="any" v-model="f1.d"></label>
-        <p class="hint">{{ t('quarterly') }}</p>
-      </fieldset>
-      <p class="err" id="err" v-if="buyErr">{{ t(buyErr) }}</p>
-    </form>
-
-    <section class="panel" aria-live="polite">
-      <template v-if="bo">
-        <div class="headline">
-          <div><div class="lbl">{{ t('newAvg') }}</div><div class="big" id="oNewAvg">{{ bo.newAvg }}</div></div>
-          <span class="chip" id="oChip" :class="bo.chipC">{{ bo.chip }}</span>
-        </div>
-
-        <div class="scale" aria-hidden="true">
-          <div class="track"></div>
-          <div class="arrow" :class="bo.arrowC" :style="{ left: bo.arrowL + '%', width: bo.arrowW + '%' }"></div>
-          <div class="mk mk-old" :style="{ left: bo.old + '%', top: bo.oldTop }"><span>{{ t('mkOld') }}</span><span>{{ bo.oldV }}</span><span class="dot"></span></div>
-          <div class="mk mk-buy below" :style="{ left: bo.buy + '%' }" :hidden="bo.buyHidden"><span class="dot"></span><span>{{ bo.buyV }}</span><span>{{ t('mkBuy') }}</span></div>
-          <div class="mk mk-new" :style="{ left: bo.nw + '%' }"><span>{{ t('mkNew') }}</span><span>{{ bo.newV }}</span><span class="dot"></span></div>
-        </div>
-
-        <h2>{{ t('divYield') }}</h2>
-        <div class="yields">
-          <div class="y"><span class="lbl">{{ t('onOld') }}</span><span class="v" id="yOld">{{ bo.yOld }}</span><span class="d flat">&nbsp;</span></div>
-          <div class="y main"><span class="lbl">{{ t('onNew') }}</span><span class="v" id="yNew">{{ bo.yNew }}</span><span class="d" id="yDelta" :class="bo.yDeltaC">{{ bo.yDelta }}</span></div>
-          <div class="y"><span class="lbl">{{ t('atBuy') }}</span><span class="v" id="yBuy">{{ bo.yBuy }}</span><span class="d flat">{{ t('thisLot') }}</span></div>
-        </div>
-
-        <div class="tbl">
-          <table>
-            <thead><tr><th></th><th>{{ t('before') }}</th><th>{{ t('after') }}</th><th>{{ t('change') }}</th></tr></thead>
-            <tbody>
-              <tr v-for="row in bo.rows" :key="row.k"><td>{{ t(row.k) }}</td><td>{{ row.a }}</td><td>{{ row.b }}</td><td :class="row.c">{{ row.ch }}</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </template>
-    </section>
-  </div>
-
-  <div class="grid" id="pane-recommended" role="tabpanel" aria-labelledby="tab-recommended" :hidden="tab !== 'recommended'">
-    <form class="panel" autocomplete="off" @submit.prevent>
-      <fieldset>
-        <legend>{{ t('target') }}</legend>
-        <label for="t"><span>{{ t('targetYield') }}</span><input id="t" type="number" inputmode="decimal" min="0" step="any" v-model="f2.t"></label>
-        <label for="d2"><span>{{ t('annDiv') }}</span><input id="d2" type="number" inputmode="decimal" min="0" step="any" v-model="f2.d"></label>
-      </fieldset>
-      <fieldset>
-        <legend>{{ t('holding') }}</legend>
-        <div class="row2">
-          <label for="s2"><span>{{ t('shares') }}</span><input id="s2" type="number" inputmode="decimal" min="0" step="any" v-model="f2.s"></label>
-          <label for="a2"><span>{{ t('avgPrice') }}</span><input id="a2" type="number" inputmode="decimal" min="0" step="any" v-model="f2.a"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>{{ t('planned') }}</legend>
-        <div class="row2">
-          <label for="b2"><span>{{ t('shares') }}</span><input id="b2" type="number" inputmode="decimal" min="0" step="any" v-model="f2.b"></label>
-          <label for="p2"><span>{{ t('buyPrice') }}</span><input id="p2" type="number" inputmode="decimal" min="0" step="any" v-model="f2.p"></label>
-        </div>
-        <button type="button" class="linkbtn" id="copy" @click="copyBuyin">{{ t('copy') }}</button>
-      </fieldset>
-      <p class="err" id="err2" v-if="recErr">{{ t(recErr) }}</p>
-    </form>
-
-    <section class="panel" aria-live="polite">
-      <template v-if="ro">
-        <div class="headline">
-          <div><div class="lbl" id="rMaxL">{{ ro.maxL }}</div><div class="big-rec" id="rMax">{{ ro.max }}</div></div>
-          <span class="chip" id="rMaxD" :class="ro.maxD.c">{{ ro.maxD.s }}</span>
-        </div>
-        <p class="target"><span>{{ t('recExplain') }}</span> <b id="rAvg">{{ ro.avg }}</b><span>{{ t('period') }}</span></p>
-
-        <h2>{{ t('wholePos') }}</h2>
-        <div class="rec">
-          <div class="y"><span class="lbl">{{ t('needBuy') }}</span><span class="v" id="rNeed">{{ ro.need }}</span><span class="d" id="rNeedD" :class="ro.needD.c">{{ ro.needD.s || ' ' }}</span><span class="note">{{ t('needBuyN') }}</span></div>
-          <div class="y"><span class="lbl">{{ t('needSh') }}</span><span class="v" id="rSh">{{ ro.sh }}</span><span class="d" id="rShD" :class="ro.shD.c">{{ ro.shD.s || ' ' }}</span><span class="note">{{ t('needShN') }}</span></div>
-          <div class="y"><span class="lbl">{{ t('curYield') }}</span><span class="v" id="rCur">{{ ro.cur }}</span><span class="d" id="rCurD" :class="ro.curD.c">{{ ro.curD.s || ' ' }}</span><span class="note">{{ t('curYieldN') }}</span></div>
-        </div>
-      </template>
-    </section>
   </div>
 
   <section class="panel" id="pane-detail" role="tabpanel" aria-labelledby="tab-detail" aria-live="polite" :hidden="tab !== 'detail'">
@@ -493,6 +411,51 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 
   <section class="panel" id="pane-financials" role="tabpanel" aria-labelledby="tab-financials" aria-live="polite" :hidden="tab !== 'financials'">
     <p class="det-empty" v-if="!R">{{ t('finEmpty') }}</p>
+    <template v-else-if="isEtf">
+      <p class="det-empty" v-if="!etfo || etfo.kind === 'loading'">{{ t('etfLoading', R.code) }}</p>
+      <p class="det-empty no" v-else-if="etfo.kind === 'fail'">{{ t('etfFail', etfo.msg) }}</p>
+      <div class="det" v-else>
+        <div class="det-head"><span class="det-name">{{ dm.name }}</span><span class="det-sub">{{ t('etfAsOf', etfo.date) }}</span></div>
+        <div class="kpis">
+          <div class="y main"><span class="lbl">{{ t('etfHold') }}</span><span class="v" id="eN">{{ etfo.n }}</span><span class="note">{{ t('etfHoldN', etfo.stocks) }}</span></div>
+          <div class="y"><span class="lbl">{{ t('etfTop10') }}</span><span class="v">{{ etfo.top10 }}</span><span class="note">{{ t('etfTop10N') }}</span></div>
+          <div class="y"><span class="lbl">{{ t('etfChg') }}</span>
+            <template v-if="etfo.prevDate"><span class="v etf-chg"><span class="up" :title="t('etfNewT')">+{{ etfo.newN }}</span> <span class="down" :title="t('etfOutT')">−{{ etfo.outN }}</span></span>
+              <span class="d"><span class="up">▲{{ etfo.upN }}</span> · <span class="down">▼{{ etfo.dnN }}</span></span><span class="note">{{ t('etfChgN', etfo.prevDate, etfo.flow) }}</span></template>
+            <template v-else><span class="v">–</span><span class="note">{{ t('etfNoPrev', etfo.first) }}</span></template>
+          </div>
+        </div>
+        <div class="etf-moves" v-if="etfo.prevDate && (etfo.topBuys.length || etfo.topSells.length)">
+          <div><h2>{{ t('etfBuys') }}</h2>
+            <p class="hint" v-if="!etfo.topBuys.length">{{ t('etfNone') }}</p>
+            <button type="button" class="etf-mv" v-for="x in etfo.topBuys" :key="x.k" :disabled="!x.c" @click="openCode(x.c)"><span>{{ x.n }} <small>{{ x.c }}</small></span><b class="up">{{ x.d }}<small>{{ x.relS }}</small></b></button></div>
+          <div><h2>{{ t('etfSells') }}</h2>
+            <p class="hint" v-if="!etfo.topSells.length">{{ t('etfNone') }}</p>
+            <button type="button" class="etf-mv" v-for="x in etfo.topSells" :key="x.k" :disabled="!x.c" @click="openCode(x.c)"><span>{{ x.n }} <small>{{ x.c }}</small></span><b class="down">{{ x.d }}<small>{{ x.relS }}</small></b></button></div>
+        </div>
+        <div class="etf-bar">
+          <h2>{{ t('etfAll') }}</h2>
+          <div class="lang tr-mode" role="group" :aria-label="t('etfSort')" v-if="etfo.prevDate">
+            <button type="button" :aria-pressed="etfSort === 'w'" @click="etfSort = 'w'">{{ t('etfByW') }}</button>
+            <button type="button" :aria-pressed="etfSort === 'd'" @click="etfSort = 'd'">{{ t('etfByD') }}</button>
+          </div>
+        </div>
+        <div class="tbl">
+          <table class="etf-t">
+            <thead><tr><th>{{ t('etfName') }}</th><th>{{ t('etfW') }}</th><th class="etf-sh">{{ t('etfSh') }}</th><th v-if="etfo.prevDate">{{ t('etfD', etfo.prevDate.slice(5)) }}</th></tr></thead>
+            <tbody>
+              <tr v-for="x in etfo.rows" :key="x.k" :class="{ out: x.tag === 'out' }">
+                <td><button type="button" class="etf-nm" :disabled="!x.c" @click="openCode(x.c)">{{ x.n }}</button> <small>{{ x.c }}</small></td>
+                <td class="etf-w"><i :style="{ width: x.wP + '%' }"></i><span>{{ x.w }}</span></td>
+                <td class="etf-sh">{{ x.sh }}</td>
+                <td v-if="etfo.prevDate" class="etf-d" :class="x.dc" :title="x.d">{{ x.tag ? x.d : x.ds }}<small v-if="x.dp && !x.tag">{{ x.dp }}</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint" style="margin-top:10px">{{ t('etfHow') }}</p>
+      </div>
+    </template>
     <p class="det-empty" v-else-if="!fo || fo.kind === 'loading'">{{ t('finLoading', R.code) }}</p>
     <p class="det-empty no" v-else-if="fo.kind === 'fail'">{{ t('finFail', fo.msg) }}</p>
     <p class="det-empty" v-else-if="fo.kind === 'none'">{{ t('finNone', dm.name) }}</p>
@@ -628,7 +591,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   // ---- locale: English / Traditional Chinese, remembered in localStorage ----
   const I18N = {
     en: {
-      title: "Buy-In Yield Calculator", sub: "Example numbers are filled in; replace them with yours.",
+      title: "Buy-In Yield Calculator", sub: "Look up a TW stock or ETF code for its price, dividends, financials and ETF holdings.",
       code: "TW stock / ETF code", codePh: "2330 or 0056", fill: "Fill price & dividend",
       tickIntro: "Fills buy price (latest close) and annual dividend (cash paid in the last 12 months) on both calculator tabs, and loads the Stock detail tab. Data: FinMind.",
       tickBad: "Enter a TW code like 2330 or 0056.", tickLoading: "Looking up {0}…", tickFail: "Lookup failed: {0}. Enter numbers by hand.",
@@ -697,6 +660,13 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budEnter: "Enter a budget or the dividend you want", budTooSmall: "Not enough for 1 share incl. fee",
       budDivEdit: "✎ type the yearly dividend you want", budEnterDiv: "Enter the yearly dividend you want", budNeed: "Budget needed", budSharesNeed: "Shares needed",
       budNeedN: "Gets you {0}/yr: {1} shares × {2} (last 12 months' dividend)",
+      etfLoading: "Loading {0}'s holdings…", etfFail: "Couldn't load the ETF's holdings ({0}).", etfAsOf: "Holdings as of {0} · source MoneyDJ",
+      etfHold: "Holdings", etfHoldN: "{0} stocks; the rest is futures, cash or bonds", etfTop10: "Top 10 weight", etfTop10N: "Share of the fund in its 10 biggest holdings",
+      etfChg: "New / dropped", etfChgN: "vs {0}. ▲▼ = bought / sold beyond the fund-wide share flow ({1}, from subscriptions and redemptions)", etfNoPrev: "Changes show once a second date is seen (first seen {0}).",
+      etfNewT: "New holdings", etfOutT: "Dropped holdings", etfBuys: "Buying most", etfSells: "Selling most", etfNone: "None",
+      etfAll: "All holdings", etfSort: "Sort holdings", etfByW: "By weight", etfByD: "By change",
+      etfName: "Holding", etfW: "Weight", etfSh: "Shares held", etfD: "Change vs {0}", etfNew: "New", etfOut: "Dropped", etfRel: "{0} vs fund",
+      etfHow: "Change = shares held now vs the previous date. Weights also move with prices; shares only move when the fund trades. Every holding shrinks or grows with redemptions and subscriptions, so 'Buying / Selling most' ranks moves against that fund-wide flow. Tap a name to look it up.",
       tabFin: "Financials", finEmpty: "Look up a TW stock code above to see its income, EPS and debt here.",
       finLoading: "Loading financial statements for {0}…", finFail: "Couldn't load financial data: {0}",
       finNone: "FinMind has no financial statements for {0} (ETFs don't publish them).", finAsOf: "Quarterly reports through {0} · amounts in NT$",
@@ -749,7 +719,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       liqHow: "Score 0–100 = average of the three ratios, each as a share of its rule-of-thumb target (capped at 100%). Red under 50, amber 50–79, green 80+. Chips show the last quarters."
     },
     zh: {
-      title: "加碼殖利率計算機", sub: "已填入範例數字，請換成你自己的。",
+      title: "加碼殖利率計算機", sub: "輸入台股或 ETF 代號，查看股價、股利、財務與 ETF 持股。",
       code: "台股 / ETF 代號", codePh: "例如 2330 或 0056", fill: "帶入股價與股利",
       tickIntro: "將買進價（最新收盤價）與年股利（近 12 個月現金股利）帶入兩個試算分頁，並載入個股資訊分頁。資料來源：FinMind。",
       tickBad: "請輸入台股代號，例如 2330 或 0056。", tickLoading: "查詢 {0} 中…", tickFail: "查詢失敗：{0}。請手動輸入數字。",
@@ -818,6 +788,13 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budEnter: "請輸入預算或想要的年股利", budTooSmall: "預算不足以買 1 股（含手續費）",
       budDivEdit: "✎ 輸入想要的年股利", budEnterDiv: "請輸入想要的年股利", budNeed: "所需預算", budSharesNeed: "所需股數",
       budNeedN: "每年可領 {0}：{1} 股 × {2}（近 12 個月股利）",
+      etfLoading: "正在載入 {0} 的持股…", etfFail: "無法載入 ETF 持股（{0}）。", etfAsOf: "持股資料日期 {0} · 來源 MoneyDJ",
+      etfHold: "持股數", etfHoldN: "其中 {0} 檔股票，其餘為期貨、現金或債券", etfTop10: "前十大權重", etfTop10N: "前十大持股佔基金比重",
+      etfChg: "新增 / 剔除", etfChgN: "相較 {0}。▲▼ = 扣除全基金申購贖回造成的股數變動（{1}）後的加碼 / 減碼", etfNoPrev: "看到第二個日期後即顯示異動（首次記錄 {0}）。",
+      etfNewT: "新增持股", etfOutT: "剔除持股", etfBuys: "加碼最多", etfSells: "減碼最多", etfNone: "無",
+      etfAll: "全部持股", etfSort: "持股排序", etfByW: "依權重", etfByD: "依異動",
+      etfName: "持股", etfW: "權重", etfSh: "持有股數", etfD: "相較 {0}", etfNew: "新增", etfOut: "剔除", etfRel: "相對基金 {0}",
+      etfHow: "異動 = 目前持有股數與前一日期相比。權重會隨股價變動，股數只有基金買賣時才會變。申購贖回會讓所有持股同步增減，所以「加碼 / 減碼最多」是扣除這個全基金變動後排序。點名稱可查詢該股。",
       tabFin: "財務資料", finEmpty: "在上方查詢台股代號，即可在此查看獲利、EPS 與負債。",
       finLoading: "載入 {0} 的財務報表中…", finFail: "無法載入財務資料：{0}",
       finNone: "FinMind 沒有 {0} 的財務報表（ETF 不公布財報）。", finAsOf: "財報至 {0} · 金額單位新台幣",
@@ -884,33 +861,6 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   // TW convention: up is red, down is green
   const dir = (v, invert) => v === 0 ? "flat" : (v > 0) !== !!invert ? "up" : "down";
   const iso = d => d.toISOString().slice(0, 10);
-  const nums = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, parseFloat(v)]));
-
-  // pure calc
-  function calc(s, a, b, p, d) {
-    const shares = s + b;
-    const cost0 = s * a, cost1 = cost0 + b * p;
-    const avg1 = shares > 0 ? cost1 / shares : 0;
-    return {
-      shares, cost0, cost1, avg1,
-      dAvg: avg1 - a, dAvgPct: a > 0 ? (avg1 - a) / a : 0,
-      y0: a > 0 ? d / a : 0, y1: avg1 > 0 ? d / avg1 : 0, yb: p > 0 ? d / p : 0,
-      div0: s * d, div1: shares * d
-    };
-  }
-
-  // pure calc: prices/shares needed for a target yield (ty as fraction)
-  function target(s, a, b, p, d, ty) {
-    const avgT = d / ty;                                      // max avg price for target yield
-    const maxBuy = avgT;                                      // a single lot hits target at or below this
-    const needBuy = b > 0 ? (avgT * (s + b) - s * a) / b : NaN; // buy price so new avg = avgT
-    let shares;                                               // shares at price p so new avg = avgT
-    if (s === 0) shares = p <= avgT ? 0 : Infinity;         // new position: avg = buy price
-    else if (a <= avgT) shares = 0;
-    else if (p >= avgT) shares = Infinity;
-    else shares = s * (a - avgT) / (avgT - p);
-    return { avgT, maxBuy, needBuy, shares };
-  }
 
   // ticker lookup via FinMind (TWSE OpenAPI sends no CORS header, so browsers block it)
   const FM = "https://api.finmindtrade.com/api/v4/data?";
@@ -1076,6 +1026,22 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       return r.ok && j.price > 0 && j.date ? j : null;
     } catch (e) { return null; } finally { clearTimeout(timer); }
   }
+  // ETF holdings (MoneyDJ 全部持股, via the Worker). Change history: the Worker's KV copy if it has one,
+  // else the last different date this browser saw (localStorage etfH, latest two dates per ETF).
+  async function etfOf(code) {
+    if (!NEWS_RELAY) throw new Error("no relay");
+    const r = await fetch(NEWS_RELAY + "?" + new URLSearchParams({ etf: code }));
+    let j; try { j = await r.json(); } catch (e) { throw new Error("HTTP " + r.status); }
+    if (!r.ok || !j.items) throw new Error(j.error || "HTTP " + r.status);
+    let H = {}; try { H = JSON.parse(store.get("etfH") || "{}") || {}; } catch (e) { H = {}; }
+    const h = H[code] || {};
+    let prev = j.prev && j.prev.date < j.date ? j.prev : null;
+    if (h.cur && h.cur.date < j.date) { prev = prev || h.cur; H[code] = { cur: { date: j.date, items: j.items }, prev: h.cur }; }
+    else if (h.cur && h.cur.date === j.date) { prev = prev || h.prev || null; H[code] = { cur: { date: j.date, items: j.items }, prev: h.prev || null }; }
+    else if (!h.cur) H[code] = { cur: { date: j.date, items: j.items }, prev: null };
+    try { store.set("etfH", JSON.stringify(H)); } catch (e) { /* storage full: changes just won't persist */ }
+    return { date: j.date, items: j.items, prev, first: h.cur ? h.cur.date : j.date };
+  }
   // use the live price when it is newer than FinMind's last close
   const withLive = (r, lv) => lv && lv.date >= r.date ? { ...r, close: lv.price, prev: lv.date > r.date ? r.close : (lv.prev || r.prev), date: lv.date, time: lv.time, live: true } : r;
   const isForum = x => /\/forum\/|ptt\.cc|股市爆料同學會/.test(x.link + x.title);
@@ -1085,8 +1051,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   const LOT = 1000;
   const fee = amt => Math.max(FEE_MIN, Math.round(amt * FEE));
   const CODE_RE = /^[0-9A-Z]{4,6}$/;
-  const TABS = ["buyin", "recommended", "detail", "financials", "news", "watch"];
-  const TAB_LABEL = { buyin: "tabBuyin", recommended: "tabRec", detail: "tabDetail", financials: "tabFin", news: "tabNews", watch: "tabWatch" };
+  const TABS = ["detail", "financials", "news", "watch"];
+  const TAB_LABEL = { detail: "tabDetail", financials: "tabFin", news: "tabNews", watch: "tabWatch" };
 
   createApp({
     setup() {
@@ -1104,83 +1070,15 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         document.title = t("title");
       }, { immediate: true });
 
-      // ---- tabs; #recommended / #detail / #watch deep-link to a tab ----
+      // ---- tabs; #detail / #financials / #news / #watch deep-link to a tab ----
       let start = location.hash.slice(1);
       if (!TABS.includes(start)) start = store.get("tab");
-      const tab = ref(TABS.includes(start) ? start : "buyin");
+      const tab = ref(TABS.includes(start) ? start : "detail");
       on(tab, v => store.set("tab", v));
       const moveTab = (i, d) => {
         tab.value = TABS[(i + d + TABS.length) % TABS.length];
         nextTick(() => document.getElementById("tab-" + tab.value).focus());
       };
-
-      // ---- buy-in calculator ----
-      const f1 = reactive({ s: 100, a: 50, b: 50, p: 40, d: 2 });
-      const buyErr = computed(() => {
-        const v = Object.values(nums(f1));
-        if (v.some(x => !isFinite(x) || x < 0)) return "errNum";
-        return v[0] + v[2] <= 0 ? "errShares" : "";
-      });
-      const lastBuy = ref(null);   // invalid input keeps the last good result on screen
-      on(() => [buyErr.value, { ...f1 }], () => { if (!buyErr.value) lastBuy.value = nums(f1); }, { immediate: true, deep: true });
-      const bo = computed(() => {
-        if (!lastBuy.value) return null;
-        const { s, a, b, p, d } = lastBuy.value, r = calc(s, a, b, p, d);
-        // scale: position old avg, buy, new avg
-        const lo = Math.min(a, p, r.avg1), hi = Math.max(a, p, r.avg1);
-        const pad = (hi - lo) * 0.12 || Math.max(hi * 0.1, 1);
-        const pos = x => ((x - (lo - pad)) / ((hi + pad) - (lo - pad))) * 100;
-        const dy = r.y1 - r.y0;
-        const rows = [["shares", s, r.shares, num], ["avgPrice", a, r.avg1, money], ["totalCost", r.cost0, r.cost1, money], ["annDivs", r.div0, r.div1, money]]
-          .map(([k, x, y, f]) => ({ k, a: f(x), b: f(y), ch: signed(y - x, f), c: k === "avgPrice" ? dir(r.dAvg) : y === x ? "flat" : "" }));
-        return {
-          newAvg: money(r.avg1),
-          chip: r.dAvg === 0 ? t("noChange") : t(r.dAvg > 0 ? "rises" : "falls") + money(Math.abs(r.dAvg)) + " (" + pct(Math.abs(r.dAvgPct)) + ")",
-          chipC: dir(r.dAvg),
-          old: pos(a), nw: pos(r.avg1), buy: pos(p), buyHidden: b === 0,
-          oldV: money(a), newV: money(r.avg1), buyV: money(p),
-          oldTop: Math.abs(pos(a) - pos(r.avg1)) < 14 ? "-22px" : "0",   // if new and old overlap, lift old label
-          arrowL: Math.min(pos(a), pos(r.avg1)), arrowW: Math.abs(pos(r.avg1) - pos(a)), arrowC: dir(r.dAvg),
-          yOld: pct(r.y0), yNew: pct(r.y1), yBuy: pct(r.yb),
-          yDelta: signed(dy * 100, x => x.toFixed(2)) + t("pts"), yDeltaC: dir(dy, true),
-          rows
-        };
-      });
-
-      // ---- recommended price ----
-      const f2 = reactive({ t: 6, d: 2, s: 0, a: 0, b: 1000, p: 40 });
-      const recErr = computed(() => ["s", "a", "b", "p", "d"].some(k => { const x = parseFloat(f2[k]); return !isFinite(x) || x < 0; }) ? "errNum" : "");
-      const lastRec = ref(null);
-      on(() => [recErr.value, { ...f2 }], () => { if (!recErr.value) lastRec.value = nums(f2); }, { immediate: true, deep: true });
-      const copyBuyin = () => ["s", "a", "b", "p", "d"].forEach(k => { f2[k] = f1[k]; });
-      const ro = computed(() => {
-        if (!lastRec.value) return null;
-        const { t: tv, s, a, b, p, d } = lastRec.value;
-        const mark = (good, s) => ({ s, c: good ? "ok" : "no" }), flat = s => ({ s, c: "flat" });
-        if (!isFinite(tv) || tv <= 0 || d <= 0) {
-          return { maxL: t("maxFor", "–"), max: "–", maxD: { s: d <= 0 ? t("needDiv") : t("needTgt"), c: "" }, avg: "–",
-            need: "–", needD: flat("–"), sh: "–", shD: flat("–"), cur: "–", curD: flat("") };
-        }
-        const r = target(s, a, b, p, d, tv / 100), o = { maxL: t("maxFor", tv + "%"), avg: money(r.avgT), max: money(r.maxBuy) };
-        o.cur = s > 0 && a > 0 ? pct(d / a) : t("noHolding");
-        o.curD = !(s > 0 && a > 0) ? flat(" ") :
-          mark(d / a >= tv / 100, d / a >= tv / 100 ? t("atTarget") : t("belowTarget", ((tv / 100 - d / a) * 100).toFixed(2)));
-        o.maxD = mark(p <= r.maxBuy, p <= r.maxBuy ? t("fits") : t("tooHigh", money(p - r.maxBuy)));
-
-        if (s > 0 && a <= r.avgT) { o.needD = mark(true, t("already")); o.need = b > 0 ? "≤ " + money(r.needBuy) : t("anyPrice"); }
-        else if (b <= 0) { o.need = "–"; o.needD = flat(t("enterPlanned")); }
-        else if (r.needBuy <= 0) { o.need = t("unreachable"); o.needD = mark(false, t("buyMore")); }
-        else { o.need = money(r.needBuy); o.needD = mark(p <= r.needBuy, p <= r.needBuy ? t("fits") : t("tooHigh", money(p - r.needBuy))); }
-
-        if (s === 0 && isFinite(r.shares)) { o.sh = t("anyAmount"); o.shD = mark(true, t("fits")); }
-        else if (r.shares === 0) { o.sh = "0"; o.shD = mark(true, t("already")); }
-        else if (!isFinite(r.shares)) { o.sh = t("unreachable"); o.shD = mark(false, t(s === 0 ? "mustAtOrBelow" : "mustBelow", money(r.avgT))); }
-        else {
-          const need = Math.ceil(r.shares - 1e-9);
-          o.sh = num(need); o.shD = mark(b >= need, b >= need ? t("covers") : t("moreThan", num(need - b)));
-        }
-        return o;
-      });
 
       // ---- stock detail ----
       const R = ref(null);           // last lookup result
@@ -1406,13 +1304,67 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       const fin = ref(null);   // { code, kind: loading|fail|ok, data | msg }
       on([tab, R], async () => {
         const r = R.value;
-        if ((tab.value !== "financials" && tab.value !== "detail") || !r || (fin.value && fin.value.code === r.code && fin.value.kind !== "fail")) return;
+        if ((tab.value !== "financials" && tab.value !== "detail") || !r || r.industry === "ETF" || (r.inds || []).includes("ETF") || (fin.value && fin.value.code === r.code && fin.value.kind !== "fail")) return;
         fin.value = { code: r.code, kind: "loading" };
         let next;
         try { next = { code: r.code, kind: "ok", data: await finLookup(r.code) }; }
         catch (err) { next = { code: r.code, kind: "fail", msg: err.message }; }
         if (R.value && R.value.code === r.code) fin.value = next;
       }, { immediate: true });
+      // ---- ETF holdings (Financials tab, when the code is an ETF) ----
+      const isEtf = computed(() => !!R.value && (R.value.industry === "ETF" || (R.value.inds || []).includes("ETF")));
+      const etf = ref(null);   // { code, kind: loading|fail|ok, data | msg }
+      on([tab, R], async () => {
+        const r = R.value;
+        if (tab.value !== "financials" || !isEtf.value || (etf.value && etf.value.code === r.code && etf.value.kind !== "fail")) return;
+        etf.value = { code: r.code, kind: "loading" };
+        let next;
+        try { next = { code: r.code, kind: "ok", data: await etfOf(r.code) }; }
+        catch (err) { next = { code: r.code, kind: "fail", msg: err.message }; }
+        if (R.value && R.value.code === r.code) etf.value = next;
+      }, { immediate: true });
+      const etfSort = ref("w");   // w = by weight, d = by share change
+      const etfo = computed(() => {
+        const e = etf.value, r = R.value;
+        if (!e || !r || e.code !== r.code || e.kind !== "ok") return e;
+        const D = e.data, key = x => x.c || x.n;
+        const P = D.prev ? new Map(D.prev.items.map(x => [key(x), x])) : null, seen = new Set();
+        const maxW = Math.max(1, ...D.items.map(x => x.w));
+        const fmtSh = v => v == null ? "–" : num(v);
+        const rows = D.items.map((x, i) => {
+          const k = key(x), p = P && P.get(k); seen.add(k);
+          const o = { k, i: i + 1, n: x.n, c: x.c, w: x.w.toFixed(2) + "%", wP: x.w / maxW * 100, sh: fmtSh(x.sh), d: "", dc: "flat", tag: "", dv: 0 };
+          if (P && !p) { o.tag = "new"; o.dc = "up"; o.d = t("etfNew"); o.dv = Infinity; }
+          else if (p && x.sh != null && p.sh != null) {
+            const ds = x.sh - p.sh;
+            o.dv = p.sh ? ds / p.sh : 0;
+            o.d = ds === 0 ? "–" : signed(ds, num) + (p.sh ? " (" + signed(o.dv * 100, v => v.toFixed(1)) + "%)" : "");
+            o.ds = ds === 0 ? "–" : signed(ds, compact); o.dp = ds && p.sh ? signed(o.dv * 100, v => v.toFixed(1)) + "%" : "";
+            o.dc = dir(ds); o.dw = signed(x.w - p.w, v => v.toFixed(2));
+          }
+          return o;
+        });
+        const gone = P ? D.prev.items.filter(x => !seen.has(key(x))).map(x => ({ k: key(x), i: "", n: x.n, c: x.c, w: x.w.toFixed(2) + "%", wP: 0, sh: fmtSh(x.sh), d: t("etfOut"), dc: "down", tag: "out", dv: -Infinity })) : [];
+        const all = rows.concat(gone);
+        // shares of every holding move with subscriptions/redemptions; the median move is that fund-wide flow,
+        // so buys/sells are ranked against it (rel) to show what the manager actually favoured
+        const both = rows.filter(x => !x.tag && x.c && isFinite(x.dv) && x.d), ds = both.map(x => x.dv).sort((a, b) => a - b);
+        const med = ds.length ? (ds.length % 2 ? ds[(ds.length - 1) / 2] : (ds[ds.length / 2 - 1] + ds[ds.length / 2]) / 2) : 0;
+        all.forEach(x => { x.rel = isFinite(x.dv) ? x.dv - med : x.dv; x.relS = isFinite(x.rel) && x.d && x.d !== "–" ? t("etfRel", signed(x.rel * 100, v => v.toFixed(1)) + "%") : ""; });
+        if (etfSort.value === "d" && P) all.sort((a, b) => b.rel - a.rel);
+        const TH = 0.002;
+        const bought = both.filter(x => x.rel > TH), sold = both.filter(x => x.rel < -TH);
+        const stocks = D.items.filter(x => x.c).length, top10 = D.items.slice(0, 10).reduce((a, x) => a + x.w, 0);
+        return {
+          kind: "ok", date: D.date, prevDate: D.prev ? D.prev.date : null, first: D.first, rows: all,
+          n: D.items.length, stocks, top10: top10.toFixed(1) + "%",
+          newN: rows.filter(x => x.tag === "new").length, outN: gone.length, upN: bought.length, dnN: sold.length,
+          flow: signed(med * 100, v => v.toFixed(2)) + "%",
+          topBuys: rows.filter(x => x.tag === "new").concat(bought).sort((a, b) => b.rel - a.rel).slice(0, 6),
+          topSells: gone.concat(sold).sort((a, b) => a.rel - b.rel).slice(0, 6)
+        };
+      });
+      const openCode = c => { if (!c) return; q.value = c; go(); };
       // ---- news: fetched when the tab is opened; "load more" adds older days ----
       const news = ref(null);   // { code, kind: loading|fail|ok, items, days, from, to, msg }
       const newsHideForum = ref(store.get("newsForum") !== "0");
@@ -1521,6 +1473,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       const pr = computed(() => {
         const r = R.value, f = fin.value, none = { v: "–", n: "" };
         if (!r) return none;
+        if (r.industry === "ETF" || (r.inds || []).includes("ETF")) return { v: t("na"), n: t("prEtf"), fv: t("na"), fn: t("prFcfNone") };
         if (!f || f.code !== r.code || f.kind === "loading") return { v: "…", n: t("prLoad"), fv: "…", fn: "" };
         if (f.kind === "fail") return { v: t("na"), n: t("prFail", f.msg), fv: t("na"), fn: "" };
         const D = f.data, thisYear = new Date().getFullYear();
@@ -1774,9 +1727,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         loading.value = true; tick.value = { kind: "loading", code };
         try {
           const [r0, lv] = await Promise.all([lookup(code), liveOf(code)]);
-          const r = withLive(r0, lv), d = +r.div.toFixed(3);
-          f1.p = f2.p = r.close;
-          f1.d = f2.d = d;
+          const r = withLive(r0, lv);
           R.value = r; splitOpen.value = false; tipY.value = null;
           tick.value = { kind: "ok", r }; addWatch(r);
           store.set("ticker", code);
@@ -1788,7 +1739,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 
       return {
         TABS, TAB_LABEL, lang, t, plural, money, pct, tab, moveTab,
-        f1, buyErr, bo, f2, recErr, ro, copyBuyin,
+        etf, etfo, isEtf, etfSort, openCode,
         q, loading, tick, tickParts, go,
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
         watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr,
