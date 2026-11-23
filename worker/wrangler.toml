@@ -1,0 +1,11 @@
+# Deployed by .github/workflows/worker.yml on every push to main that touches worker/.
+name = "patient-wildflower-1ffe"
+main = "cnyes-news.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Optional: ETF share-change history across devices. Create a KV namespace in Cloudflare,
+# then uncomment and put its id here (wrangler deploy replaces bindings set in the dashboard).
+# [[kv_namespaces]]
+# binding = "ETF_KV"
+# id = "<namespace id>"

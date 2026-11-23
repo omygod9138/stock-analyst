@@ -12,8 +12,17 @@
 
 With `NEWS_RELAY` empty, or if the Worker is down, the News tab falls back to FinMind.
 
+## Auto-deploy from GitHub
+
+`.github/workflows/worker.yml` runs `wrangler deploy` (config in `wrangler.toml`) on every push to `main` that touches `worker/`. One-time setup:
+
+1. Cloudflare → **My Profile → API Tokens → Create Token** → template **Edit Cloudflare Workers** → create, copy the token.
+2. Cloudflare → **Workers & Pages** overview → copy **Account ID** (right sidebar).
+3. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. GitHub → **Actions → Deploy Cloudflare Worker → Run workflow**.
+
 ## ETF holdings (`?etf=0056`)
 
 The Financials tab shows an ETF's full holdings (MoneyDJ 全部持股 page, relayed because it has no CORS). Redeploying the Worker code above adds the route.
 
-Optional, for share changes vs the previous date across all your devices: **Workers & Pages → KV → Create namespace** (e.g. `etf-history`), then in the Worker **Settings → Bindings → Add → KV namespace**, variable name `ETF_KV`, pick that namespace, **Deploy**. Without it, the page still compares against the last different date this browser has seen.
+Optional, for share changes vs the previous date across all your devices: **Workers & Pages → KV → Create namespace** (e.g. `etf-history`), then uncomment the `[[kv_namespaces]]` block in `wrangler.toml` with that namespace's id (binding `ETF_KV`) and push. (Bindings added in the dashboard are replaced on the next auto-deploy.) Without it, the page still compares against the last different date this browser has seen.
