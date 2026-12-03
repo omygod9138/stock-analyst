@@ -176,6 +176,14 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 @media (max-width: 480px) { .sim-c .c-px { display: none; } .sim-c td:nth-child(2) { white-space: normal; min-width: 4.5em; } .pf-sim .sim-row label { flex: 1 1 40%; } }
 .sim-pool button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
 .sim-pool button[aria-pressed="true"] b { color: var(--panel); }
+.sim-plan .pick { font: 600 13px var(--f-body); color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.sim-plan .pick[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.sim-plan label.chk { display: flex; flex-direction: row; align-items: center; gap: 6px; align-self: center; flex: 0 1 auto; }
+.sim-plan td:first-child { font-family: var(--f-body); color: var(--fg); font-weight: 400; white-space: normal; }
+.sim-plan label.chk { white-space: nowrap; }
+@media (max-width: 480px) { .sim-plan .c-amt { display: none; } }
+.sim-plan tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
+.sim-plan td small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
 .pf-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
 @media (max-width: 480px) { .pf td input { width: 4.6em; font-size: 13px; padding: 3px 4px; } .pf .c-name, .pf .c-px { display: none; } .kpis.pf-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-sum .v { font-size: 18px; } .pf-add label { flex: 1 1 40%; } }
 .wl .open { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -703,6 +711,21 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
               </tr></tbody>
             </table>
           </div>
+          <div class="sim-plan" v-if="simRes.plan">
+            <h2>{{ t('planH') }}</h2>
+            <div class="sim-row">
+              <label><span>{{ t('planN') }}</span><input type="number" inputmode="numeric" min="1" max="10" step="1" v-model="sim.n"></label>
+              <label><span>{{ t('planW') }}</span><select v-model="sim.w"><option value="eq">{{ t('planEq') }}</option><option value="yld">{{ t('planYld') }}</option></select></label>
+              <label class="chk"><input type="checkbox" v-model="sim.lots"> {{ t('planLots') }}</label>
+            </div>
+            <div class="tbl"><table class="wl sim-c">
+              <thead><tr><th>{{ t('wlName') }}</th><th>{{ t('planWt') }}</th><th class="c-amt">{{ t('planAmt') }}</th><th>{{ t('simBuy') }}</th><th>{{ t('simAddDiv') }}</th></tr></thead>
+              <tbody><tr v-for="x in simRes.plan.rows" :key="x.code"><td><b>{{ x.code }}</b> {{ x.name }}<small>{{ x.yld }}</small></td><td>{{ x.w }}</td><td class="c-amt" :title="x.amtT">{{ x.amt }}</td><td>{{ x.sh }}<small>{{ x.lots }}</small></td><td class="dv">{{ x.add }}</td></tr></tbody>
+              <tfoot><tr><td>{{ t('pfTotal') }}</td><td></td><td class="c-amt" :title="simRes.plan.spentT">{{ simRes.plan.spent }}<small>{{ t('planLeft', simRes.plan.left) }}</small></td><td></td><td class="dv">{{ simRes.plan.add }}<small>{{ simRes.plan.yld }}</small></td></tr></tfoot>
+            </table></div>
+            <p class="sim-row"><button type="button" class="pick" :aria-pressed="sim.pick === '*plan'" @click="sim.pick = sim.pick === '*plan' ? '' : '*plan'">{{ t('planTry') }}</button></p>
+            <p class="pf-note">{{ t('planNote') }}</p>
+          </div>
           <p class="pf-note">{{ t('simNote') }}</p>
         </template>
       </div>
@@ -763,7 +786,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1} (×{2})", "面額變更": "par value change", "分割": "split", "反分割": "reverse split",
       tabWatch: "Watchlist", tabNews: "News", newsEmpty: "Look up a TW stock code above to see its recent news here.", newsLoading: "Loading news for {0}…", newsFail: "Couldn't load news: {0}", newsNone: "No news for {0} in the last {1} days.", newsN: "{0} articles · last {1} days ({2} to {3})", newsHideForum: "Hide forum posts ({0})", newsMore: "Load {0} more days", newsSrc: "News via FinMind · links open the original site", newsSrcC: "News from 鉅亨網 (cnyes) · links open the article", newsNc: "{0} of {1} articles", newsNoneC: "鉅亨網 has no news for {0}.", newsMoreC: "Load 30 more", wlExport: "Export JSON", wlImport: "Import JSON", wlEmpty: "Stocks you look up are added here automatically. Click a row to open its details.",
       wlCode: "Code", wlName: "Name", wlPrice: "Price", wlDate: "As of", wlCount: "{0} stock{1} · click a row to open its details", wlRemove: "Remove {0}",
-      tabHold: "Holdings", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots", pfPl: "Unrealized gain/loss {0} (value − cost)", pfMixH: "Stocks vs ETFs (market value)", pfStock: "Stocks", pfEtf: "ETFs", pfMixN: "{0} · {1} holdings · {2} of dividends", pfMixA: "Stocks {0}, ETFs {1}", simH: "What-if simulator", simFromHold: "Holdings:", simFromWl: "Watchlist:", simPoolAll: "Comparing all of them. Tap to choose which ones to compare.", simPoolN: "Comparing {0} chosen.", simPoolClear: "Compare all", simIntro: "Try selling some shares and see where the cash earns the most dividends. Nothing here changes your holdings.", simSell: "Sell", simRm: "Remove this sale", simAddSell: "+ Add a sale", simCash: "Extra cash to invest", simCashOut: "Cash to reinvest", simCostN: "After fee + transaction tax ({0})", simGain: "Realized gain/loss", simGainN: "Sale proceeds − your avg cost", simBefore: "Now {0} per year", simWhere: "Where {0} earns the most dividends", simNoCand: "No holdings or watchlist stocks with a 12-month dividend to compare.", simBuy: "Can buy", simAddDiv: "+ Dividend / yr", simPick: "Try", simHeld: "held", simWatch: "watchlist", simNote: "Ranked by dividend yield at today's price (last 12 months of cash dividends), from your holdings and watchlist. Buy includes the 0.1425% fee. Sale tax: 0.3% stocks, 0.1% ETFs, 0% bond ETFs. Yield only: check financials before buying.",
+      tabHold: "Holdings", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots", pfPl: "Unrealized gain/loss {0} (value − cost)", pfMixH: "Stocks vs ETFs (market value)", pfStock: "Stocks", pfEtf: "ETFs", pfMixN: "{0} · {1} holdings · {2} of dividends", pfMixA: "Stocks {0}, ETFs {1}", simH: "What-if simulator", planH: "Split plan", planN: "Split across top", planW: "Split by", planEq: "Equal amounts", planYld: "Weighted by yield", planLots: "Whole lots only", planWt: "Share", planAmt: "Amount", planLeft: "{0} left over", planYldN: "{0} yield", planTry: "Try this plan", planShort: "split plan", planNote: "Takes the highest-yield candidates you're comparing and splits the cash between them, so no single stock gets all of it. It's a calculator, not investment advice.", simFromHold: "Holdings:", simFromWl: "Watchlist:", simPoolAll: "Comparing all of them. Tap to choose which ones to compare.", simPoolN: "Comparing {0} chosen.", simPoolClear: "Compare all", simIntro: "Try selling some shares and see where the cash earns the most dividends. Nothing here changes your holdings.", simSell: "Sell", simRm: "Remove this sale", simAddSell: "+ Add a sale", simCash: "Extra cash to invest", simCashOut: "Cash to reinvest", simCostN: "After fee + transaction tax ({0})", simGain: "Realized gain/loss", simGainN: "Sale proceeds − your avg cost", simBefore: "Now {0} per year", simWhere: "Where {0} earns the most dividends", simNoCand: "No holdings or watchlist stocks with a 12-month dividend to compare.", simBuy: "Can buy", simAddDiv: "+ Dividend / yr", simPick: "Try", simHeld: "held", simWatch: "watchlist", simNote: "Ranked by dividend yield at today's price (last 12 months of cash dividends), from your holdings and watchlist. Buy includes the 0.1425% fee. Sale tax: 0.3% stocks, 0.1% ETFs, 0% bond ETFs. Yield only: check financials before buying.",
       wlBud: "Compare with a budget (NT$)", wlBudEnter: "Enter a budget to see how many shares, what it costs and the yearly dividend for each stock.",
       wlBudN: "Shares at each stock's latest close incl. 0.1425% fee (min NT$20); dividend = last 12 months per share × shares. #1 pays the most. Prices refresh once a day when you open this tab.",
       wlRank: "Rank", wlLiq: "Liquidity", wlLiab: "Liability",
@@ -892,7 +915,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1}（×{2}）", "面額變更": "面額變更", "分割": "分割", "反分割": "反分割",
       tabWatch: "追蹤清單", tabNews: "新聞", newsEmpty: "在上方查詢台股代號，即可在此查看近期新聞。", newsLoading: "正在載入 {0} 的新聞…", newsFail: "無法載入新聞：{0}", newsNone: "{0} 近 {1} 天沒有新聞。", newsN: "{0} 則 · 近 {1} 天（{2} 至 {3}）", newsHideForum: "隱藏論壇貼文（{0}）", newsMore: "再載入 {0} 天", newsSrc: "新聞來源 FinMind · 連結開啟原網站", newsSrcC: "新聞來源 鉅亨網 · 連結開啟原文", newsNc: "{0} / {1} 則", newsNoneC: "鉅亨網沒有 {0} 的新聞。", newsMoreC: "再載入 30 則", wlExport: "匯出 JSON", wlImport: "匯入 JSON", wlEmpty: "查詢過的股票會自動加入這裡。點選一列即可查看個股資訊。",
       wlCode: "代號", wlName: "名稱", wlPrice: "股價", wlDate: "資料日期", wlCount: "共 {0} 檔 · 點選一列查看個股資訊", wlRemove: "移除 {0}",
-      tabHold: "持股", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張", pfPl: "未實現損益 {0}（市值 − 成本）", pfMixH: "個股 vs ETF（市值）", pfStock: "個股", pfEtf: "ETF", pfMixN: "{0} · {1} 檔 · 占股利 {2}", pfMixA: "個股 {0}，ETF {1}", simH: "調整試算", simFromHold: "持股：", simFromWl: "追蹤清單：", simPoolAll: "目前比較全部標的。點選以挑選要比較的標的。", simPoolN: "比較已選的 {0} 檔。", simPoolClear: "比較全部", simIntro: "試算賣出部分持股，看資金轉投入哪裡股利最多。此處不會變更您的持股。", simSell: "賣出", simRm: "移除此筆賣出", simAddSell: "+ 新增賣出", simCash: "另加投入現金", simCashOut: "可再投入資金", simCostN: "已扣手續費 + 證交稅（{0}）", simGain: "已實現損益", simGainN: "賣出所得 − 平均成本", simBefore: "目前每年 {0}", simWhere: "{0} 投入哪裡股利最多", simNoCand: "持股與追蹤清單中沒有近 12 個月有配息的標的可比較。", simBuy: "可買", simAddDiv: "+ 年股利", simPick: "試算", simHeld: "持有", simWatch: "追蹤", simNote: "依現價殖利率排序（近 12 個月現金股利），範圍為持股與追蹤清單。買進含 0.1425% 手續費。證交稅：個股 0.3%、ETF 0.1%、債券 ETF 0%。僅看殖利率，買進前請檢查財務。",
+      tabHold: "持股", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張", pfPl: "未實現損益 {0}（市值 − 成本）", pfMixH: "個股 vs ETF（市值）", pfStock: "個股", pfEtf: "ETF", pfMixN: "{0} · {1} 檔 · 占股利 {2}", pfMixA: "個股 {0}，ETF {1}", simH: "調整試算", planH: "分散配置", planN: "分散於前幾檔", planW: "分配方式", planEq: "平均分配", planYld: "依殖利率加權", planLots: "只買整張", planWt: "比重", planAmt: "金額", planLeft: "剩餘 {0}", planYldN: "殖利率 {0}", planTry: "試算此配置", planShort: "分散配置", planNote: "取比較中殖利率最高的幾檔，把資金分配給它們，不會全押在單一標的。此為試算工具，並非投資建議。", simFromHold: "持股：", simFromWl: "追蹤清單：", simPoolAll: "目前比較全部標的。點選以挑選要比較的標的。", simPoolN: "比較已選的 {0} 檔。", simPoolClear: "比較全部", simIntro: "試算賣出部分持股，看資金轉投入哪裡股利最多。此處不會變更您的持股。", simSell: "賣出", simRm: "移除此筆賣出", simAddSell: "+ 新增賣出", simCash: "另加投入現金", simCashOut: "可再投入資金", simCostN: "已扣手續費 + 證交稅（{0}）", simGain: "已實現損益", simGainN: "賣出所得 − 平均成本", simBefore: "目前每年 {0}", simWhere: "{0} 投入哪裡股利最多", simNoCand: "持股與追蹤清單中沒有近 12 個月有配息的標的可比較。", simBuy: "可買", simAddDiv: "+ 年股利", simPick: "試算", simHeld: "持有", simWatch: "追蹤", simNote: "依現價殖利率排序（近 12 個月現金股利），範圍為持股與追蹤清單。買進含 0.1425% 手續費。證交稅：個股 0.3%、ETF 0.1%、債券 ETF 0%。僅看殖利率，買進前請檢查財務。",
       wlBud: "以相同預算比較（新台幣）", wlBudEnter: "輸入預算，即可看到每檔可買股數、成本與年股利。",
       wlBudN: "以各檔最新收盤價計算，含 0.1425% 手續費（最低 20 元）；年股利 = 近 12 個月每股股利 × 股數。第 1 名領最多。開啟此分頁時，股價每天自動更新一次。",
       wlRank: "排名", wlLiq: "流動性", wlLiab: "負債比",
@@ -1909,7 +1932,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       });
       // ---- what-if: sell some shares (+ extra cash), rank holdings + watchlist by dividend that cash would buy ----
       let s0 = null; try { s0 = JSON.parse(store.get("pfSim") || "null"); } catch (e) {}
-      const sim = reactive(s0 && Array.isArray(s0.sells) ? { sells: s0.sells, cash: s0.cash || "", pick: s0.pick || "", cands: Array.isArray(s0.cands) ? s0.cands : [] } : { sells: [{ code: "", sh: "" }], cash: "", pick: "", cands: [] });
+      const sim = reactive(s0 && Array.isArray(s0.sells) ? { sells: s0.sells, cash: s0.cash || "", pick: s0.pick || "", cands: Array.isArray(s0.cands) ? s0.cands : [], n: s0.n || 3, w: s0.w || "eq", lots: !!s0.lots } : { sells: [{ code: "", sh: "" }], cash: "", pick: "", cands: [], n: 3, w: "eq", lots: false });
       const toggleCand = code => { const i = sim.cands.indexOf(code); if (i >= 0) sim.cands.splice(i, 1); else sim.cands.push(code); };
       // candidates to pick from: holdings, then watchlist stocks not held; only ones with a price and a 12-month dividend
       const simPool = computed(() => {
@@ -1937,10 +1960,28 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           return { code: c.code, name: c.name || "", held: c.held, n, addV: add, y: c.div / c.close, px: money(c.close), yld: pct(c.div / c.close),
             sh: num(n), lots: lots ? t("pfLots", num(lots)) + (n % LOT ? " +" + num(n % LOT) : "") : "", add: compact(+add.toFixed(0)), addT: money(+add.toFixed(2)) };
         }).filter(c => c.n > 0).sort((a, b) => b.addV - a.addV).slice(0, 15);
+        // split plan: top N by yield, equal or yield-weighted cash, shares rounded down (optionally whole lots)
+        let plan = null;
+        const N = Math.min(10, Math.max(1, Math.floor(+sim.n) || 3)), top = [...cands].sort((a, b) => b.y - a.y).slice(0, N);
+        if (top.length) {
+          const sy = top.reduce((a, c) => a + c.y, 0); let spent = 0, addAll = 0;
+          const rows = top.map(c => {
+            const w = sim.w === "yld" ? c.y / sy : 1 / top.length, cash = P * w, px = pool.find(x => x.code === c.code);
+            let n = Math.floor(cash / (px.close * (1 + FEE)));
+            while (n > 0 && n * px.close + fee(n * px.close) > cash) n--;
+            if (sim.lots) n = Math.floor(n / LOT) * LOT;
+            const amt = n > 0 ? n * px.close + fee(n * px.close) : 0, add = n * px.div, lots = Math.floor(n / LOT);
+            spent += amt; addAll += add;
+            return { code: c.code, name: c.name, yld: c.yld, w: pct(w), amt: compact(+amt.toFixed(0)), amtT: money(+amt.toFixed(2)), sh: num(n),
+              lots: lots ? t("pfLots", num(lots)) + (n % LOT ? " +" + num(n % LOT) : "") : "", add: compact(+add.toFixed(0)) };
+          });
+          plan = { rows, addV: addAll, spent: compact(+spent.toFixed(0)), spentT: money(+spent.toFixed(2)), left: compact(+(P - spent).toFixed(0)),
+            add: compact(+addAll.toFixed(0)), yld: spent > 0 ? t("planYldN", pct(addAll / spent)) : "" };
+        }
         let before = 0; hold.value.forEach(h => { before += h.div != null ? (+h.sh || 0) * h.div : 0; });
-        const pk = cands.find(c => c.code === sim.pick), after = before - lost + (pk ? pk.addV : 0), d = after - before;
+        const pk = sim.pick === "*plan" ? (plan && { code: t("planShort"), addV: plan.addV }) : cands.find(c => c.code === sim.pick), after = before - lost + (pk ? pk.addV : 0), d = after - before;
         return { P: compact(+P.toFixed(0)), PT: money(+P.toFixed(2)), fees: compact(fees), gain: sold && Object.keys(sold).length ? signed(gain, compact) : "–", gC: dir(gain),
-          before: compact(+before.toFixed(0)), after: compact(+after.toFixed(0)), delta: signed(d, x => compact(+x.toFixed(0))) + (pk ? " · " + pk.code : ""), dC: dir(d), cands };
+          before: compact(+before.toFixed(0)), after: compact(+after.toFixed(0)), delta: signed(d, x => compact(+x.toFixed(0))) + (pk ? " · " + pk.code : ""), dC: dir(d), cands, plan };
       });
       const pfTot = computed(() => {
         let ann = 0, cost = 0, val = 0, valC = 0, costV = 0;
