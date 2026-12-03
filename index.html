@@ -242,8 +242,48 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .rk-f .light { width: 10px; height: 10px; margin-right: 4px; }
 .sim-plan td .light { width: 10px; height: 10px; margin-right: 6px; vertical-align: 0; }
 .pf-note.no { color: var(--up); }
+/* Spending tab: monthly stacked bars, category bars, emergency-buffer gauge */
+.sp-add select { min-width: 9em; }
+.sp-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; position: relative; }
+.sp-bars button { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; font: 500 11px var(--f-body); color: var(--muted); white-space: nowrap; overflow: hidden; }
+.sp-bars button.sel { color: var(--accent); font-weight: 700; }
+.sp-bars button b { font: 500 10px var(--f-mono); color: var(--fg); display: block; height: 14px; overflow: hidden; }
+.sp-bars .stk { display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; margin-bottom: 4px; min-height: 2px; background: var(--line); }
+.sp-bars button.sel .stk { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sp-bars .stk i { display: block; }
+.sp-avg { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--fg); opacity: .55; pointer-events: none; }
+.sp-avg span { position: absolute; right: 0; top: -18px; font: 600 11px var(--f-mono); background: var(--panel); padding: 0 4px; }
+.sp-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.sp-key span { display: inline-flex; align-items: center; gap: 5px; }
+.sp-key i, .sp-cat i.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sp-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.sp-box h3 { margin: 0 0 10px; font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sp-cat { display: grid; grid-template-columns: minmax(6em, 9em) minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 13px; }
+.sp-cat .bar { height: 10px; border-radius: 3px; }
+.sp-cat .amt { font: 500 12px var(--f-mono); text-align: right; white-space: nowrap; }
+.sp-cat .amt small { color: var(--muted); margin-left: 6px; }
+.sp-g { position: relative; height: 70px; margin: 26px 6px 4px; }
+.sp-g .trk { position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
+.sp-g .fill { position: absolute; left: 0; top: 0; height: 14px; border-radius: 7px 0 0 7px; background: var(--accent); }
+.sp-g .fill.short { background: var(--up); }
+.sp-g .tk { position: absolute; top: -4px; height: 22px; border-left: 2px solid var(--fg); }
+.sp-g .tk span { position: absolute; top: 24px; left: 0; transform: translateX(-50%); font: 500 11px var(--f-mono); color: var(--muted); white-space: nowrap; text-align: center; line-height: 1.3; }
+.sp-g .tk span b { display: block; color: var(--fg); font-weight: 600; }
+.sp-g .cash { position: absolute; top: -22px; left: 0; font: 600 12px var(--f-mono); color: var(--accent); white-space: nowrap; }
+.sp-g .cash.short { color: var(--up); }
+.sp-cash { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; }
+.sp-cash label { flex: 0 1 200px; }
+.sp-cov { display: grid; gap: 6px; }
+.sp-cov .trk { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
+.sp-cov .trk i { display: block; height: 100%; background: var(--bondi); border-radius: 7px 0 0 7px; }
+.sp-t td:first-child { font-family: var(--f-body); color: var(--fg); }
+.sp-t td input { width: 8em; }
+.sp-t td select { font: 500 13px var(--f-body); padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.sp-copy { margin-top: 10px; }
+@media (max-width: 480px) { .sp-bars { gap: 2px; } .sp-bars button { font-size: 9px; } .sp-bars button b { visibility: hidden; } .sp-cat { grid-template-columns: 5.5em minmax(0, 1fr) auto; font-size: 12px; } .sp-cat .amt small { display: none; }  .sp-g .tk span { font-size: 10px; } }
 .pf-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
 @media (max-width: 480px) { .pf td input { width: 4.6em; font-size: 13px; padding: 3px 4px; } .pf .c-name, .pf .c-px { display: none; } .kpis.pf-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-sum .v { font-size: 18px; } .pf-add label { flex: 1 1 40%; } }
+@media (max-width: 480px) { .pf.sp-t td input { width: 5.6em; } .pf.sp-t td select { max-width: 5.4em; } .pf.sp-t td:first-child { white-space: normal; font-size: 13px; } .pf.sp-t td, .pf.sp-t th { padding-left: 3px; padding-right: 3px; } }
 .wl .open { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .wl .rm { font: 600 14px var(--f-body); color: var(--muted); background: none; border: 1px solid transparent; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
 .wl .rm:hover { color: var(--up); border-color: var(--line); }
@@ -882,6 +922,117 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       <p class="pf-note">{{ t('pfNote') }}</p>
     </template>
   </section>
+  <section class="panel" id="pane-spend" role="tabpanel" aria-labelledby="tab-spend" :hidden="tab !== 'spend'">
+    <p class="pf-note" style="margin-top:0">{{ t('spIntro') }}</p>
+    <form class="pf-add sp-add" autocomplete="off" @submit.prevent="addSpend">
+      <label><span>{{ t('spMonth') }}</span><input type="month" v-model="spIn.m" :max="spNowM"></label>
+      <label><span>{{ t('spCat') }}</span><select v-model="spIn.cat"><option v-for="c in SP_CATS" :key="c" :value="c">{{ t('spc_' + c) }}</option></select></label>
+      <label><span>{{ t('spAmt') }}</span><input id="spAmt" type="number" inputmode="numeric" min="0" step="any" placeholder="15000" v-model="spIn.amt"></label>
+      <button class="btn" type="submit">{{ t('spAdd') }}</button>
+    </form>
+    <p class="wl-msg" v-if="spMsg" :class="{ no: spMsg.bad }">{{ t(spMsg.key, ...spMsg.args) }}</p>
+    <p class="det-empty" v-if="!spend.length && !bills.length" style="margin-top:12px">{{ t('spEmpty') }}</p>
+    <template v-else>
+      <div class="kpis pf-sum" style="margin-top:14px">
+        <div class="y main"><span class="lbl">{{ t('spAvg') }}</span><span class="v" :title="spSum.avgT">{{ spSum.avg }}</span><span class="note">{{ spSum.n ? t('spAvgN', spSum.n, spSum.from, spSum.to) : t('spAvgB') }}</span><span class="note" v-if="bills.length">{{ t('spSplit', spSum.logM, blTot.pm) }}</span></div>
+        <div class="y"><span class="lbl">{{ t('spYear') }}</span><span class="v">{{ spSum.yr }}</span><span class="note">{{ t('spYearN') }}</span></div>
+        <div class="y"><span class="lbl">{{ t('spThis', spIn.m) }}</span><span class="v">{{ spSum.sel }}</span><span class="note" :class="spSum.selC">{{ spSum.selD }}</span></div>
+      </div>
+      <div class="sp-box" v-if="spend.length">
+        <h3>{{ t('spChart') }}</h3>
+        <div class="sp-bars" role="img" :aria-label="t('spChart')">
+          <button type="button" v-for="m in spMonths" :key="m.k" :class="{ sel: m.k === spIn.m }" :title="m.k + ': ' + m.t" @click="spIn.m = m.k"><b>{{ m.v }}</b>
+            <span class="stk" :style="{ height: (m.h * 1.1) + 'px' }"><i v-for="p in m.parts" :key="p.c" :style="{ height: p.f + '%', background: SP_COL[p.c] }"></i></span>{{ m.lb }}</button>
+          <div class="sp-avg" v-if="spSum.logV > 0 && spMonthsTop > 0" :style="{ bottom: (18 + spSum.logV / spMonthsTop * 110) + 'px' }"><span>{{ t('spAvgS', spSum.logM) }}</span></div>
+        </div>
+        <p class="sp-key"><span v-for="c in spUsed" :key="c"><i :style="{ background: SP_COL[c] }"></i>{{ t('spc_' + c) }}</span></p>
+      </div>
+      <div class="sp-box" v-if="spCats.length">
+        <h3>{{ t('spCatH') }}</h3>
+        <div class="sp-cat">
+          <template v-for="c in spCats" :key="c.c"><span><i class="sw" :style="{ background: SP_COL[c.c] }"></i> {{ t('spc_' + c.c) }}</span>
+            <span class="bar" :style="{ width: c.w + '%', background: SP_COL[c.c] }"></span><span class="amt">{{ c.v }}<small>{{ c.p }}</small></span></template>
+        </div>
+      </div>
+      <h2>{{ t('spList', spIn.m) }}</h2>
+      <div class="tbl" v-if="spRows.length">
+        <table class="wl pf sp-t">
+          <thead><tr><th>{{ t('spCat') }}</th><th>{{ t('spAmt') }}</th><th></th></tr></thead>
+          <tbody><tr v-for="r in spRows" :key="r.id">
+            <td><select v-model="spend[r.i].cat" :aria-label="t('spCat')"><option v-for="c in SP_CATS" :key="c" :value="c">{{ t('spc_' + c) }}</option></select></td>
+            <td><input type="number" min="0" step="any" inputmode="numeric" :aria-label="t('spAmt')" v-model.number="spend[r.i].amt"></td>
+            <td><button type="button" class="rm" :aria-label="t('spRm')" @click="removeSpend(r.id)">×</button></td></tr></tbody>
+          <tfoot><tr><td>{{ t('pfTotal') }}</td><td>{{ spSum.sel }}</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="det-empty" v-else style="margin-top:8px">{{ t('spNone', spIn.m) }}</p>
+      <button type="button" class="linkbtn sp-copy" v-if="spPrev" @click="copySpend">{{ t('spCopy', spPrev.m, spPrev.n) }}</button>
+    </template>
+    <div class="pf-bd">
+      <h2>{{ t('blH') }}</h2>
+      <p class="pf-note">{{ t('blIntro') }}</p>
+      <form class="pf-add sp-add" autocomplete="off" @submit.prevent="addBill">
+        <label class="w"><span>{{ t('blName') }}</span><input type="text" maxlength="40" :placeholder="t('blNamePh')" v-model="blIn.name"></label>
+        <label><span>{{ t('spCat') }}</span><select v-model="blIn.cat"><option v-for="c in SP_CATS" :key="c" :value="c">{{ t('spc_' + c) }}</option></select></label>
+        <label><span>{{ t('blAmt') }}</span><input type="number" inputmode="numeric" min="0" step="any" placeholder="24000" v-model="blIn.amt"></label>
+        <label><span>{{ t('blFq') }}</span><select v-model.number="blIn.fq"><option v-for="f in BL_FQ" :key="f" :value="f">{{ t('blFq' + f) }}</option></select></label>
+        <label><span>{{ t('blDue') }}</span><select v-model.number="blIn.due"><option v-for="k in 12" :key="k" :value="k">{{ blMon(k) }}</option></select></label>
+        <button class="btn" type="submit">{{ t('blAdd') }}</button>
+      </form>
+      <p class="wl-msg" v-if="blMsg" :class="{ no: blMsg.bad }">{{ t(blMsg.key, ...blMsg.args) }}</p>
+      <template v-if="bills.length">
+        <div class="tbl">
+          <table class="wl pf sp-t">
+            <thead><tr><th>{{ t('blName') }}</th><th>{{ t('blAmt') }}</th><th>{{ t('blFq') }}</th><th>{{ t('blDue') }}</th><th class="c-px">{{ t('blPerM') }}</th><th></th></tr></thead>
+            <tbody><tr v-for="b in blRows" :key="b.id">
+              <td>{{ b.name }}<small>{{ t('spc_' + b.cat) }}</small></td>
+              <td><input type="number" min="0" step="any" inputmode="numeric" :aria-label="t('blAmt') + ' ' + b.name" v-model.number="bills[b.i].amt"></td>
+              <td><select v-model.number="bills[b.i].fq" :aria-label="t('blFq')"><option v-for="f in BL_FQ" :key="f" :value="f">{{ t('blFq' + f) }}</option></select></td>
+              <td><select v-model.number="bills[b.i].due" :aria-label="t('blDue')"><option v-for="k in 12" :key="k" :value="k">{{ blMon(k) }}</option></select><small>{{ b.when }}</small></td>
+              <td class="dv c-px">{{ b.pm }}</td>
+              <td><button type="button" class="rm" :aria-label="t('spRm')" @click="removeBill(b.id)">×</button></td></tr></tbody>
+            <tfoot><tr><td>{{ t('pfTotal') }}</td><td>{{ blTot.yr }}<small>{{ t('blPerY') }}</small></td><td></td><td></td><td class="dv c-px">{{ blTot.pm }}</td><td></td></tr></tfoot>
+          </table>
+        </div>
+        <div class="bd-cal">
+          <h3>{{ t('blCal') }}</h3>
+          <div class="bd-bars" role="img" :aria-label="t('blCal')">
+            <div v-for="m in blCal" :key="m.k" :title="m.k + ': ' + m.t + (m.n ? ' · ' + m.n : '')"><b>{{ m.v }}</b><span :class="{ z: !m.h }" :style="{ height: (m.h * 0.7) + 'px' }"></span>{{ m.m }}</div>
+          </div>
+        </div>
+        <p class="pf-note">{{ t('blNote') }}</p>
+      </template>
+    </div>
+    <div class="pf-bd">
+      <h2>{{ t('spBufH') }}</h2>
+      <p class="pf-note">{{ t('spBufIntro') }}</p>
+      <div class="sp-cash" style="margin-top:10px">
+        <label><span>{{ t('spCash') }}</span><input type="number" inputmode="numeric" min="0" step="any" placeholder="1000000" v-model.number="spCash"></label>
+        <label><span>{{ t('spMan') }}</span><input type="number" inputmode="numeric" min="0" step="any" :placeholder="spSum.avgV > 0 ? String(Math.round(spSum.avgV)) : '60000'" v-model.number="spMan"></label>
+      </div>
+      <template v-if="spBuf">
+        <div class="kpis inc-tot">
+          <div class="y" v-for="b in spBuf.tiers" :key="b.m"><span class="lbl">{{ t('spTier', b.m) }}</span><span class="v">{{ b.v }}</span><span class="note" :class="b.ok ? 'ok' : 'no'">{{ b.ok ? t('spTierOk') : t('spTierShort', b.gap) }}</span></div>
+        </div>
+        <div class="sp-g" v-if="spBuf.cashV > 0" role="img" :aria-label="t('spCovers', spBuf.mo)">
+          <div class="trk"><div class="fill" :class="{ short: spBuf.short }" :style="{ width: spBuf.cashP + '%' }"></div></div>
+          <div class="cash" :class="{ short: spBuf.short }">{{ t('spCovers', spBuf.mo) }}</div>
+          <div class="tk" v-for="b in spBuf.tiers" :key="b.m" :style="{ left: b.p + '%' }"><span><b>{{ t('spMo', b.m) }}</b>{{ b.v }}</span></div>
+        </div>
+        <p class="pf-note">{{ t('spBufNote', spBuf.basis) }}</p>
+      </template>
+      <p class="det-empty" v-else style="margin-top:8px">{{ t('spBufNeed') }}</p>
+      <template v-if="spBuf && spInc">
+        <h2>{{ t('spIncH') }}</h2>
+        <div class="kpis" style="margin-top:10px">
+          <div class="y main"><span class="lbl">{{ t('spIncCov') }}</span><span class="v">{{ spInc.p }}</span><span class="note">{{ t('spIncN', spInc.mon, spBuf.spendM) }}</span></div>
+          <div class="y"><span class="lbl">{{ t('spGap') }}</span><span class="v" :class="spInc.gapV > 0 ? 'no' : 'ok'">{{ spInc.gap }}</span><span class="note">{{ spInc.gapV > 0 ? t('spGapN', spInc.gapY) : t('spGapOk') }}</span></div>
+        </div>
+        <div class="sp-cov" style="margin-top:10px"><div class="trk"><i :style="{ width: spInc.w + '%' }"></i></div></div>
+        <p class="pf-note">{{ t('spIncNote') }}</p>
+      </template>
+    </div>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
@@ -936,6 +1087,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1} (×{2})", "面額變更": "par value change", "分割": "split", "反分割": "reverse split",
       tabWatch: "Watchlist", tabNews: "News", newsEmpty: "Look up a TW stock code above to see its recent news here.", newsLoading: "Loading news for {0}…", newsFail: "Couldn't load news: {0}", newsNone: "No news for {0} in the last {1} days.", newsN: "{0} articles · last {1} days ({2} to {3})", newsHideForum: "Hide forum posts ({0})", newsMore: "Load {0} more days", newsSrc: "News via FinMind · links open the original site", newsSrcC: "News from 鉅亨網 (cnyes) · links open the article", newsNc: "{0} of {1} articles", newsNoneC: "鉅亨網 has no news for {0}.", newsMoreC: "Load 30 more", wlExport: "Export JSON", wlImport: "Import JSON", wlEmpty: "Stocks you look up are added here automatically. Click a row to open its details.",
       wlCode: "Code", wlName: "Name", wlPrice: "Price", wlDate: "As of", wlCount: "{0} stock{1} · click a row to open its details", wlRemove: "Remove {0}",
+      blH: "Recurring bills (yearly, half-yearly, quarterly)", blIntro: "Bills that don't come every month, like insurance premiums, house tax (May), land tax (Nov), car/license tax or school fees. Add them here instead of in the monthly entries: they're spread into a monthly amount for the average and the emergency cash.", blName: "Bill", blNamePh: "e.g. Life insurance", blAmt: "Amount each time", blFq: "Paid", blFq1: "Yearly", blFq2: "Twice a year", blFq4: "Quarterly", blDue: "Due month", blAdd: "Add bill", blBad: "Enter an amount above 0.", blAdded: "Added {0}.", blPerM: "Per month", blPerY: "per year", blWhen: "next {0}", blCal: "Bills by month, next 12 months", blNote: "Per month = amount × times a year ÷ 12. Don't also log these in the monthly entries, or they count twice. Plan to have the money ready before the bigger months.", spAvgB: "Recurring bills only", spSplit: "Monthly entries {0} + bills {1}",
+      tabSpend: "Spending", spIntro: "Log what you spend each month by category (TWD). The average sizes your emergency cash and shows how much of it your dividends and coupons cover.", spMonth: "Month", spCat: "Category", spAmt: "Amount (TWD)", spAdd: "Add", spBad: "Pick a month and enter an amount above 0.", spAdded: "Added {0} to {1} ({2}).", spEmpty: "No spending logged yet. Add each month's totals by category, e.g. rent, food, transport. One line per category per month is enough.", spAvg: "Avg spending / month", spAvgN: "{0} month(s), {1} to {2}", spAvgS: "avg {0}", spYear: "≈ Per year", spYearN: "Average × 12", spThis: "{0}", spVsAvg: "{0} vs average", spChart: "Last 12 months (tap a bar to see that month)", spCatH: "Average per month by category", spList: "Entries for {0}", spNone: "Nothing logged for {0}.", spRm: "Remove", spCopy: "Copy {0}'s {1} entries into this month", spCopied: "Copied {0} entries.", spBufH: "Emergency cash", spBufIntro: "Common guidance: 6 months of spending with a steady salary; 9–12 months if income varies, you have dependents or a mortgage, or you're close to retiring. Add big costs due in the next 1–2 years on top.", spCash: "Cash set aside (TWD)", spMan: "Monthly spending override", spTier: "{0} months", spMo: "{0} mo", spTierOk: "Covered", spTierShort: "Short {0}", spCovers: "Cash covers {0} months", spBufNote: "Based on {0} a month. Leave the override blank to use your logged average. Keep this cash in something you can withdraw fast without losing value (savings, time deposits).", spBufNeed: "Log some spending or type a monthly amount to size your emergency cash.", spIncH: "Passive income vs spending", spIncCov: "Covered by dividends + coupons", spIncN: "{0} / month vs {1} spending", spGap: "Monthly gap", spGapN: "≈ {0} a year still from salary or savings", spGapOk: "Passive income covers your spending", spIncNote: "Income = the Holdings tab's estimated dividends + bond coupons per year ÷ 12, before tax and the 2.11% NHI premium. Dividends change every year, so don't count on all of it.",
+      spc_housing: "Housing", spc_food: "Food", spc_transport: "Transport", spc_utilities: "Utilities & phone", spc_insurance: "Insurance", spc_medical: "Medical", spc_family: "Kids & family", spc_fun: "Fun & travel", spc_shopping: "Shopping", spc_loan: "Loan payments", spc_tax: "Tax", spc_other: "Other",
       tabHold: "Holdings", bdH: "Bonds", incDiv: "Dividends / yr", incCpn: "Coupons / yr", incTot: "Dividends + coupons / yr", bdIntro: "Add bonds you hold directly (government or corporate, TWD or foreign currency). Payment dates are counted back from the maturity date; the yearly figure is the coupons due in the next 12 months.", bdName: "Bond", bdNamePh: "e.g. US Treasury 2034", bdCur: "Currency", bdFace: "Face value", bdCpn: "Coupon %", bdFq: "Pays", bdFq1: "Yearly", bdFq2: "Twice a year", bdFq4: "Quarterly", bdFq12: "Monthly", bdMat: "Maturity", bdCost: "Buy price (% of face)", bdAdd: "Add bond", bdBad: "Enter a face value above 0, a coupon rate and a maturity date after today.", bdAdded: "Added {0}.", bdPx: "Price % of face", bdCpnYr: "Coupons / yr (TWD)", bdNext: "Next payment", bdYrs: "{0} yrs left", bdMatured: "Matured", bdYoc: "{0} on cost", bdFx: "1 {0} = {1} TWD (Bank of Taiwan spot buying, {2})", bdFxNa: "No {0} rate yet, so those bonds are left out of the totals.", bdCal: "Coupons by month, next 12 months (TWD)", bdNote: "Before tax and fees. Foreign coupons are converted at Bank of Taiwan's spot buying rate (via FinMind), refreshed once a day. Price % is your broker's quote as % of face (blank = buy price); it only changes market value and gain/loss. Coupon dates assume the bond pays on its maturity day's anniversaries.", pfAnnualI: "Est. income per year", pfSplit: "Dividends {0} · coupons {1}", pfCountB: "{0} holdings · {1} bonds", pfBondI: "Bonds", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots", pfPl: "Unrealized gain/loss {0} (value − cost)", pfMixH: "Stocks vs ETFs vs bonds (market value)", pfStock: "Stocks", pfEtf: "Stock ETFs", pfBond: "Bond ETFs", pfMixN: "{0} · {1} holdings · {2} of income", pfMixA: "Stocks {0}, stock ETFs {1}, bond ETFs {2}, bonds {3}", ovH: "ETF overlap", ovIntro: "How much your ETFs hold the same stocks. ETFs rebalance on their own schedule (most twice a year), so this changes over time.", ovPick: "Compare:", ovLoading: "Loading holdings: {0}…", ovFail: "Couldn't load {0}'s holdings ({1}).", ovNeed2: "Pick at least 2 ETFs to compare.", ovMat: "Overlap % (tap a cell for the shared stocks)", ovCellT: "{0} vs {1}: {2} overlap, {3} shared stocks", ovShared: "{0} vs {1}: {2} overlap · {3} shared stocks · top 10", ovLt: "Your stocks inside these ETFs", ovIn: "% in {0}", ovDirect: "Direct", ovVia: "Via held ETFs", ovTotal: "Total", ovAsOf: "Holdings as of {0} (* = last saved copy) · source MoneyDJ.", ovNote: "Overlap = for every stock both ETFs hold, take the smaller weight, then add them up (0% = nothing shared, 100% = identical). Look-through: direct = shares you own; via held ETFs = each ETF's market value × that stock's weight. % = share of your whole portfolio (bonds included); red over 15%. ", simH: "What-if simulator", rkH: "Risk", rkLow: "Low", rkMid: "Medium", rkHigh: "High", rkNa: "Not checked yet", rkStreak: "Paid {0} years in a row", rkCuts: "{0} cut(s) over 25% in 5 years", rkNoCut: "No big cut in 5 years", rkPayout: "Pays {0} of earnings", rkPayNeg: "Losing money (EPS ≤ 0)", rkLiab: "Debt {0} (sector norm {1})", rkLiabN: "Debt {0}", rkLiq: "Liquidity {0}/100", rkVol: "Swings {0}/yr · worst drop {1}", rkEtf: "ETF: already spread over many stocks", rkLoading: "Checking risk… {0}/{1}", rkFail: "Couldn't load risk data for {0} (FinMind limit?). Try again later.", planCapS: "Max % per stock", planCapX: "Max % per sector", planSkipRed: "Skip high risk", planCapStock: "hit stock limit", planCapSec: "hit sector limit", planOver: "Already over your limits: {0}", planSkipped: "Skipped (high risk or no room): {0}", planH: "Split plan", planN: "Split across top", planW: "Split by", planEq: "Equal amounts", planYld: "Weighted by yield", planLots: "Whole lots only", planWt: "Share", planAmt: "Amount", planLeft: "{0} left over", planYldN: "{0} yield", planTry: "Try this plan", planShort: "split plan", planNote: "Takes the highest-yield candidates you're comparing, skips high-risk ones if ticked, and splits the cash so no stock or sector goes over your limits (share of the whole portfolio after the trade; ETFs are exempt since they're already spread out). Risk: each check scores amber 1, red 2; 4+ points = high, 2–3 = medium. Losing money, paying out over 100% of earnings, or debt well above the sector norm is high on its own. Checks: years paid in a row (stocks ≥10 green, <5 red), dividend cuts over 25% in 5 years, payout ratio (≤70% green), debt vs sector norm, liquidity, 1-year price swings (≤30% green, >45% red; bond ETFs ≤12% / >20%). Data: FinMind, refreshed weekly. It's a calculator, not investment advice.", simFromHold: "Holdings:", simFromWl: "Watchlist:", simPoolAll: "Comparing all of them. Tap to choose which ones to compare.", simPoolN: "Comparing {0} chosen.", simPoolClear: "Compare all", simIntro: "Try selling some shares and see where the cash earns the most dividends. Nothing here changes your holdings.", simSell: "Sell", simRm: "Remove this sale", simAddSell: "+ Add a sale", simCash: "Extra cash to invest", simCashOut: "Cash to reinvest", simCostN: "After fee + transaction tax ({0})", simGain: "Realized gain/loss", simGainN: "Sale proceeds − your avg cost", simBefore: "Now {0} per year", simWhere: "Where {0} earns the most dividends", simNoCand: "No holdings or watchlist stocks with a 12-month dividend to compare.", simBuy: "Can buy", simAddDiv: "+ Dividend / yr", simPick: "Try", simHeld: "held", simWatch: "watchlist", simNote: "Ranked by dividend yield at today's price (last 12 months of cash dividends), from your holdings and watchlist. Buy includes the 0.1425% fee. Sale tax: 0.3% stocks, 0.1% ETFs, 0% bond ETFs. Yield only: check financials before buying.",
       wlBud: "Compare with a budget (NT$)", wlBudEnter: "Enter a budget to see how many shares, what it costs and the yearly dividend for each stock.",
       wlBudN: "Shares at each stock's latest close incl. 0.1425% fee (min NT$20); dividend = last 12 months per share × shares. #1 pays the most. Prices refresh once a day when you open this tab.",
@@ -1065,6 +1219,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1}（×{2}）", "面額變更": "面額變更", "分割": "分割", "反分割": "反分割",
       tabWatch: "追蹤清單", tabNews: "新聞", newsEmpty: "在上方查詢台股代號，即可在此查看近期新聞。", newsLoading: "正在載入 {0} 的新聞…", newsFail: "無法載入新聞：{0}", newsNone: "{0} 近 {1} 天沒有新聞。", newsN: "{0} 則 · 近 {1} 天（{2} 至 {3}）", newsHideForum: "隱藏論壇貼文（{0}）", newsMore: "再載入 {0} 天", newsSrc: "新聞來源 FinMind · 連結開啟原網站", newsSrcC: "新聞來源 鉅亨網 · 連結開啟原文", newsNc: "{0} / {1} 則", newsNoneC: "鉅亨網沒有 {0} 的新聞。", newsMoreC: "再載入 30 則", wlExport: "匯出 JSON", wlImport: "匯入 JSON", wlEmpty: "查詢過的股票會自動加入這裡。點選一列即可查看個股資訊。",
       wlCode: "代號", wlName: "名稱", wlPrice: "股價", wlDate: "資料日期", wlCount: "共 {0} 檔 · 點選一列查看個股資訊", wlRemove: "移除 {0}",
+      blH: "定期帳單（年繳、半年繳、季繳）", blIntro: "不是每月都有的支出，例如保險費、房屋稅（5 月）、地價稅（11 月）、牌照稅、學費。請在這裡新增，不要記在每月明細：會換算成每月金額，計入平均支出與緊急預備金。", blName: "帳單", blNamePh: "例：壽險保費", blAmt: "每次金額", blFq: "繳費", blFq1: "年繳", blFq2: "半年繳", blFq4: "季繳", blDue: "繳費月份", blAdd: "新增帳單", blBad: "請輸入大於 0 的金額。", blAdded: "已新增 {0}。", blPerM: "每月攤提", blPerY: "每年", blWhen: "下次 {0}", blCal: "未來 12 個月帳單", blNote: "每月攤提 = 每次金額 × 每年次數 ÷ 12。請勿同時記在每月明細，否則會重複計算。大額月份前請先備好資金。", spAvgB: "僅定期帳單", spSplit: "每月明細 {0} + 帳單 {1}",
+      tabSpend: "支出", spIntro: "依類別記錄每月支出（台幣）。平均值用來估算緊急預備金，並顯示股利與債息能支付多少開銷。", spMonth: "月份", spCat: "類別", spAmt: "金額（台幣）", spAdd: "新增", spBad: "請選擇月份並輸入大於 0 的金額。", spAdded: "已新增 {1}「{2}」{0}。", spEmpty: "尚未記錄支出。每月依類別輸入合計即可，例如房租、餐飲、交通；每類每月一筆就夠。", spAvg: "平均每月支出", spAvgN: "{0} 個月（{1} 至 {2}）", spAvgS: "平均 {0}", spYear: "≈ 每年", spYearN: "平均 × 12", spThis: "{0}", spVsAvg: "比平均 {0}", spChart: "近 12 個月（點長條查看該月）", spCatH: "各類別每月平均", spList: "{0} 明細", spNone: "{0} 尚無紀錄。", spRm: "移除", spCopy: "複製 {0} 的 {1} 筆到本月", spCopied: "已複製 {0} 筆。", spBufH: "緊急預備金", spBufIntro: "一般建議：薪資穩定準備 6 個月支出；收入不固定、有家人要扶養或房貸、或接近退休，準備 9–12 個月。未來 1–2 年的大筆支出另外加上。", spCash: "已備現金（台幣）", spMan: "每月支出（手動）", spTier: "{0} 個月", spMo: "{0} 個月", spTierOk: "已足夠", spTierShort: "還差 {0}", spCovers: "現金可支應 {0} 個月", spBufNote: "以每月 {0} 計算。手動欄位空白 = 使用記錄的平均值。這筆錢請放在可快速提領且不會虧損的地方（活存、定存）。", spBufNeed: "記錄支出或輸入每月金額，即可估算緊急預備金。", spIncH: "被動收入 vs 支出", spIncCov: "股利 + 債息可支付", spIncN: "每月 {0} vs 支出 {1}", spGap: "每月缺口", spGapN: "每年約 {0} 仍需靠薪資或存款", spGapOk: "被動收入已足以支付支出", spIncNote: "收入 = 持股分頁預估的每年股利 + 債券利息 ÷ 12，未扣稅及 2.11% 二代健保補充保費。股利每年會變動，請勿全額依賴。",
+      spc_housing: "居住", spc_food: "餐飲", spc_transport: "交通", spc_utilities: "水電通訊", spc_insurance: "保險", spc_medical: "醫療", spc_family: "子女家庭", spc_fun: "娛樂旅遊", spc_shopping: "購物", spc_loan: "貸款", spc_tax: "稅", spc_other: "其他",
       tabHold: "持股", bdH: "債券", incDiv: "年股利", incCpn: "年利息", incTot: "股利 + 利息 / 年", bdIntro: "新增您直接持有的債券（公債或公司債，台幣或外幣）。配息日由到期日往前推算；每年金額 = 未來 12 個月內應付的利息。", bdName: "債券", bdNamePh: "例：美國公債 2034", bdCur: "幣別", bdFace: "面額", bdCpn: "票面利率 %", bdFq: "配息", bdFq1: "年配", bdFq2: "半年配", bdFq4: "季配", bdFq12: "月配", bdMat: "到期日", bdCost: "買入價（面額 %）", bdAdd: "新增債券", bdBad: "請輸入大於 0 的面額、票面利率，以及今天之後的到期日。", bdAdded: "已新增 {0}。", bdPx: "現價（面額 %）", bdCpnYr: "年利息（台幣）", bdNext: "下次配息", bdYrs: "剩 {0} 年", bdMatured: "已到期", bdYoc: "成本殖利率 {0}", bdFx: "1 {0} = {1} 台幣（臺灣銀行即期買入，{2}）", bdFxNa: "尚無 {0} 匯率，相關債券暫不計入合計。", bdCal: "未來 12 個月每月利息（台幣）", bdNote: "未扣稅與手續費。外幣利息以臺灣銀行即期買入匯率換算（資料來源 FinMind），每日更新一次。現價 % 請填券商報價（面額 %，空白 = 買入價），只影響市值與損益。配息日假設為到期日的週年 / 半週年等同日。", pfAnnualI: "預估每年收入", pfSplit: "股利 {0} · 利息 {1}", pfCountB: "{0} 檔 · {1} 檔債券", pfBondI: "債券", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張", pfPl: "未實現損益 {0}（市值 − 成本）", pfMixH: "個股 vs ETF vs 債券（市值）", pfStock: "個股", pfEtf: "股票型 ETF", pfBond: "債券 ETF", pfMixN: "{0} · {1} 檔 · 占收入 {2}", pfMixA: "個股 {0}，股票型 ETF {1}，債券 ETF {2}，債券 {3}", ovH: "ETF 重疊度", ovIntro: "您的 ETF 之間持有相同股票的比例。各 ETF 依自己的時程調整成分股（多為一年兩次），重疊度會隨時間改變。", ovPick: "比較：", ovLoading: "載入持股中：{0}…", ovFail: "無法載入 {0} 的持股（{1}）。", ovNeed2: "請至少選 2 檔 ETF 比較。", ovMat: "重疊度 %（點格子看共同持股）", ovCellT: "{0} vs {1}：重疊 {2}，共同持股 {3} 檔", ovShared: "{0} vs {1}：重疊 {2} · 共同持股 {3} 檔 · 前 10 名", ovLt: "您的個股在這些 ETF 中的比重", ovIn: "{0} 內 %", ovDirect: "直接持有", ovVia: "經由持有 ETF", ovTotal: "合計", ovAsOf: "持股資料日期 {0}（* = 上次存下的資料）· 來源 MoneyDJ。", ovNote: "重疊度 = 兩檔 ETF 共同持有的每檔股票取較小權重後加總（0% = 完全不同，100% = 完全相同）。穿透：直接持有 = 您自己的股數；經由持有 ETF = 各 ETF 市值 × 該股權重。% = 占整體投資組合（含債券）比重；超過 15% 標紅。", simH: "調整試算", rkH: "風險", rkLow: "低", rkMid: "中", rkHigh: "高", rkNa: "尚未檢查", rkStreak: "連續配息 {0} 年", rkCuts: "近 5 年股利降幅超過 25%：{0} 次", rkNoCut: "近 5 年無大幅降息", rkPayout: "盈餘配發率 {0}", rkPayNeg: "虧損（EPS ≤ 0）", rkLiab: "負債比 {0}（產業標準 {1}）", rkLiabN: "負債比 {0}", rkLiq: "流動性 {0}/100", rkVol: "年化波動 {0} · 近一年最大跌幅 {1}", rkEtf: "ETF：本身已分散持有多檔股票", rkLoading: "檢查風險中… {0}/{1}", rkFail: "無法載入 {0} 的風險資料（可能達 FinMind 上限），請稍後再試。", planCapS: "單一個股上限 %", planCapX: "單一產業上限 %", planSkipRed: "排除高風險", planCapStock: "達個股上限", planCapSec: "達產業上限", planOver: "已超過上限：{0}", planSkipped: "已略過（高風險或無空間）：{0}", planH: "分散配置", planN: "分散於前幾檔", planW: "分配方式", planEq: "平均分配", planYld: "依殖利率加權", planLots: "只買整張", planWt: "比重", planAmt: "金額", planLeft: "剩餘 {0}", planYldN: "殖利率 {0}", planTry: "試算此配置", planShort: "分散配置", planNote: "取比較中殖利率最高的幾檔，勾選時排除高風險，並分配資金使任一個股或產業不超過您設定的上限（以交易後整體投資組合計；ETF 本身已分散，不受上限限制）。風險計分：每項黃燈 1 分、紅燈 2 分；4 分以上為高、2–3 分為中。虧損、配發率超過 100% 或負債比遠高於產業標準，直接列為高風險。檢查項目：連續配息年數（個股 ≥10 年綠、<5 年紅）、近 5 年股利降幅超過 25%、盈餘配發率（≤70% 綠）、負債比與產業標準、流動性、近一年價格波動（≤30% 綠、>45% 紅；債券 ETF ≤12% / >20%）。資料來源 FinMind，每週更新。此為試算工具，並非投資建議。", simFromHold: "持股：", simFromWl: "追蹤清單：", simPoolAll: "目前比較全部標的。點選以挑選要比較的標的。", simPoolN: "比較已選的 {0} 檔。", simPoolClear: "比較全部", simIntro: "試算賣出部分持股，看資金轉投入哪裡股利最多。此處不會變更您的持股。", simSell: "賣出", simRm: "移除此筆賣出", simAddSell: "+ 新增賣出", simCash: "另加投入現金", simCashOut: "可再投入資金", simCostN: "已扣手續費 + 證交稅（{0}）", simGain: "已實現損益", simGainN: "賣出所得 − 平均成本", simBefore: "目前每年 {0}", simWhere: "{0} 投入哪裡股利最多", simNoCand: "持股與追蹤清單中沒有近 12 個月有配息的標的可比較。", simBuy: "可買", simAddDiv: "+ 年股利", simPick: "試算", simHeld: "持有", simWatch: "追蹤", simNote: "依現價殖利率排序（近 12 個月現金股利），範圍為持股與追蹤清單。買進含 0.1425% 手續費。證交稅：個股 0.3%、ETF 0.1%、債券 ETF 0%。僅看殖利率，買進前請檢查財務。",
       wlBud: "以相同預算比較（新台幣）", wlBudEnter: "輸入預算，即可看到每檔可買股數、成本與年股利。",
       wlBudN: "以各檔最新收盤價計算，含 0.1425% 手續費（最低 20 元）；年股利 = 近 12 個月每股股利 × 股數。第 1 名領最多。開啟此分頁時，股價每天自動更新一次。",
@@ -1352,8 +1509,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   const LOT = 1000;
   const fee = amt => Math.max(FEE_MIN, Math.round(amt * FEE));
   const CODE_RE = /^[0-9A-Z]{4,6}$/;
-  const TABS = ["detail", "financials", "news", "watch", "holdings"];
-  const TAB_LABEL = { detail: "tabDetail", financials: "tabFin", news: "tabNews", watch: "tabWatch", holdings: "tabHold" };
+  const TABS = ["detail", "financials", "news", "watch", "holdings", "spend"];
+  const TAB_LABEL = { detail: "tabDetail", financials: "tabFin", news: "tabNews", watch: "tabWatch", holdings: "tabHold", spend: "tabSpend" };
 
   createApp({
     setup() {
@@ -1371,7 +1528,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         document.title = t("title");
       }, { immediate: true });
 
-      // ---- tabs; #detail / #financials / #news / #watch / #holdings deep-link to a tab ----
+      // ---- tabs; #detail / #financials / #news / #watch / #holdings / #spend deep-link to a tab ----
       let start = location.hash.slice(1);
       if (!TABS.includes(start)) start = store.get("tab");
       const tab = ref(TABS.includes(start) ? start : "detail");
@@ -2383,11 +2540,106 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         hold.value.forEach(h => { const sh = +h.sh || 0; ann += h.div != null ? sh * h.div : 0; cost += sh * (+h.cost || 0); if (h.close > 0) { val += sh * h.close; if (+h.cost > 0) { valC += sh * h.close; costV += sh * h.cost; } } });
         const dv = ann, dc = cost, bt = bdTot.value; ann += bt.yrV; cost += bt.costV; val += bt.valV; valC += bt.valV; costV += bt.costV;
         const pl = valC - costV;   // gain/loss only over rows that have a cost; a blank cost would count its whole value as gain
-        return { div: compact(+dv.toFixed(0)), cpn: bt.yr, divM: num(Math.round(dv / 12)), cpnM: num(Math.round(bt.yrV / 12)), divYoc: dc > 0 ? pct(dv / dc) : "–", cpnYoc: bt.costV > 0 ? pct(bt.yrV / bt.costV) : "–", ann: compact(+ann.toFixed(0)), annT: money(+ann.toFixed(2)), mon: num(Math.round(ann / 12)),
+        return { annV: ann, div: compact(+dv.toFixed(0)), cpn: bt.yr, divM: num(Math.round(dv / 12)), cpnM: num(Math.round(bt.yrV / 12)), divYoc: dc > 0 ? pct(dv / dc) : "–", cpnYoc: bt.costV > 0 ? pct(bt.yrV / bt.costV) : "–", ann: compact(+ann.toFixed(0)), annT: money(+ann.toFixed(2)), mon: num(Math.round(ann / 12)),
           cost: compact(+cost.toFixed(0)), costT: money(+cost.toFixed(2)), val: compact(+val.toFixed(0)), valT: money(+val.toFixed(2)),
           pl: signed(pl, compact) + (costV > 0 ? " (" + signed(pl / costV * 100, x => x.toFixed(2)) + "%)" : ""), plC: dir(pl),
           yoc: cost > 0 ? pct(ann / cost) : "–", yld: val > 0 ? pct(ann / val) : "–" };
       });
+
+      // ---- spending: monthly totals by category -> avg / month, emergency-cash tiers, passive-income coverage; localStorage "spend", "spCash", "spMan" ----
+      const spF = v => Math.abs(v) < 1e4 ? num(Math.round(v)) : compact(Math.round(v));   // whole TWD
+      const SP_CATS = ["housing", "food", "transport", "utilities", "insurance", "medical", "family", "fun", "shopping", "loan", "tax", "other"];
+      const SP_COL = { housing: "#2f7d63", food: "#d08a2a", transport: "#3b6ea5", utilities: "#6aa7b8", insurance: "#7a4f9a", medical: "#c2524a",
+        family: "#d36f9e", fun: "#8fae3c", shopping: "#b07a50", loan: "#5a5f8f", tax: "#8a9790", other: "#a0a8a3" };
+      let sp0 = []; try { sp0 = JSON.parse(store.get("spend") || "[]").filter(x => x && x.id && /^\d{4}-\d{2}$/.test(x.m) && SP_CATS.includes(x.cat)); } catch (e) {}
+      const spend = ref(sp0);
+      on(spend, v => store.set("spend", JSON.stringify(v)), { deep: true });
+      const numOr = k => { const v = parseFloat(store.get(k)); return v > 0 ? v : ""; };
+      const spCash = ref(numOr("spCash")), spMan = ref(numOr("spMan"));
+      on(spCash, v => store.set("spCash", v > 0 ? String(v) : ""));
+      on(spMan, v => store.set("spMan", v > 0 ? String(v) : ""));
+      const spNowM = twDay().slice(0, 7);
+      const spIn = reactive({ m: spNowM, cat: "housing", amt: "" }), spMsg = ref(null);
+      const monthAdd = (m, k) => addMonths(m + "-01", k).slice(0, 7);
+      function addSpend() {
+        const amt = parseFloat(spIn.amt);
+        if (!/^\d{4}-\d{2}$/.test(spIn.m) || !(amt > 0)) { spMsg.value = { key: "spBad", args: [], bad: true }; return; }
+        spend.value.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), m: spIn.m, cat: spIn.cat, amt: +amt.toFixed(0) });
+        spMsg.value = { key: "spAdded", args: [num(+amt.toFixed(0)), spIn.m, t("spc_" + spIn.cat)] };
+        spIn.amt = ""; nextTick(() => { const e = document.getElementById("spAmt"); if (e) e.focus(); });
+      }
+      const removeSpend = id => { spend.value = spend.value.filter(x => x.id !== id); spMsg.value = null; };
+      const spRows = computed(() => spend.value.map((x, i) => ({ ...x, i })).filter(x => x.m === spIn.m));
+      const spByM = computed(() => { const o = {}; spend.value.forEach(x => { const a = +x.amt || 0; (o[x.m] = o[x.m] || { t: 0, c: {} }).t += a; o[x.m].c[x.cat] = (o[x.m].c[x.cat] || 0) + a; }); return o; });
+      // last month (before the one shown) that has entries, when the shown month is empty
+      const spPrev = computed(() => { if (spRows.value.length) return null;
+        const ks = Object.keys(spByM.value).filter(k => k < spIn.m).sort(); const m = ks.pop();
+        return m ? { m, n: spend.value.filter(x => x.m === m).length } : null; });
+      function copySpend() { const p = spPrev.value; if (!p) return;
+        const add = spend.value.filter(x => x.m === p.m).map((x, k) => ({ ...x, id: Date.now().toString(36) + k + Math.random().toString(36).slice(2, 5), m: spIn.m }));
+        spend.value.push(...add); spMsg.value = { key: "spCopied", args: [add.length] }; }
+      // recurring bills (yearly / half-yearly / quarterly) spread into a monthly amount; localStorage "spBills"
+      const BL_FQ = [1, 2, 4];
+      let bl0 = []; try { bl0 = JSON.parse(store.get("spBills") || "[]").filter(x => x && x.id && BL_FQ.includes(x.fq) && SP_CATS.includes(x.cat)); } catch (e) {}
+      const bills = ref(bl0);
+      on(bills, v => store.set("spBills", JSON.stringify(v)), { deep: true });
+      const blIn = reactive({ name: "", cat: "insurance", amt: "", fq: 1, due: +spNowM.slice(5) }), blMsg = ref(null);
+      const blMon = k => new Intl.DateTimeFormat(lang.value === "zh" ? "zh-TW" : "en", { month: lang.value === "zh" ? "long" : "short", timeZone: "UTC" }).format(new Date(Date.UTC(2000, k - 1, 1)));
+      // calendar months (1–12) a bill is paid in
+      const blMonths = b => Array.from({ length: b.fq }, (_, j) => ((b.due - 1 + j * 12 / b.fq) % 12) + 1);
+      function addBill() {
+        const amt = parseFloat(blIn.amt);
+        if (!(amt > 0)) { blMsg.value = { key: "blBad", args: [], bad: true }; return; }
+        const name = String(blIn.name).trim() || t("spc_" + blIn.cat);
+        bills.value.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, cat: blIn.cat, amt: +amt.toFixed(0), fq: blIn.fq, due: blIn.due });
+        blMsg.value = { key: "blAdded", args: [name] }; blIn.name = ""; blIn.amt = "";
+      }
+      const removeBill = id => { bills.value = bills.value.filter(b => b.id !== id); blMsg.value = null; };
+      const blTot = computed(() => { const y = bills.value.reduce((s, b) => s + (+b.amt || 0) * b.fq, 0);
+        return { yV: y, mV: y / 12, yr: spF((y)), pm: spF((y / 12)) }; });
+      const blRows = computed(() => { const cur = +spNowM.slice(5);
+        return bills.value.map((b, i) => { const ms = blMonths(b), nx = ms.slice().sort((a, c) => ((a - cur + 12) % 12) - ((c - cur + 12) % 12))[0];
+          return { ...b, i, pm: spF(((+b.amt || 0) * b.fq / 12)), when: t("blWhen", ms.length > 1 ? ms.slice().sort((a, c) => a - c).map(blMon).join(" · ") : blMon(nx)) }; }); });
+      const blCal = computed(() => { const mo = new Intl.DateTimeFormat(lang.value === "zh" ? "zh-TW" : "en", { month: lang.value === "zh" ? "numeric" : "short", timeZone: "UTC" });
+        const ms = Array.from({ length: 12 }, (_, k) => { const key = monthAdd(spNowM, k); return { k: key, mn: +key.slice(5), m: mo.format(new Date(key + "-01")), s: 0, names: [] }; });
+        bills.value.forEach(b => blMonths(b).forEach(mn => { const m = ms.find(x => x.mn === mn); if (m) { m.s += +b.amt || 0; m.names.push(b.name); } }));
+        const top = Math.max(0, ...ms.map(m => m.s));
+        return ms.map(m => ({ ...m, h: top > 0 ? +(m.s / top * 100).toFixed(1) : 0, v: m.s > 0 ? spF((m.s)) : "", t: money(Math.round(m.s)), n: m.names.join(", ") })); });
+      // average over the last 12 months that have entries; the current month is left out while it's still running (unless it's all there is)
+      const spSum = computed(() => {
+        const by = spByM.value, all = Object.keys(by).filter(k => k <= spNowM).sort();
+        let ks = all.filter(k => k < spNowM && k >= monthAdd(spNowM, -12)); if (!ks.length) ks = all.filter(k => k >= monthAdd(spNowM, -12));
+        const tot = ks.reduce((s, k) => s + by[k].t, 0), logV = ks.length ? tot / ks.length : 0, avgV = logV + blTot.value.mV, sel = (by[spIn.m] || { t: 0 }).t;
+        const d = logV > 0 && sel > 0 ? (sel - logV) / logV : null;
+        return { avgV, logV, logM: spF((logV)), ks, n: ks.length, from: ks[0] || "–", to: ks[ks.length - 1] || "–", avg: spF((avgV)), avgT: money(Math.round(avgV)),
+          yr: spF((avgV * 12)), sel: spF((sel)), selD: d != null ? t("spVsAvg", signed(d * 100, x => x.toFixed(0)) + "%") : "", selC: d != null ? dir(d) : "" };
+      });
+      // 12 bars ending at the later of this month and the month shown; stacked by category
+      const spMonthsTop = computed(() => Math.max(0, ...spMonths.value.map(m => m.s)));
+      const spMonths = computed(() => {
+        const end = spIn.m > spNowM ? spIn.m : spNowM, mo = new Intl.DateTimeFormat(lang.value === "zh" ? "zh-TW" : "en", { month: lang.value === "zh" ? "numeric" : "short", timeZone: "UTC" });
+        const ms = Array.from({ length: 12 }, (_, k) => { const key = monthAdd(end, k - 11), b = spByM.value[key] || { t: 0, c: {} }; return { k: key, s: b.t, c: b.c, lb: mo.format(new Date(key + "-01")) }; });
+        const top = Math.max(0, ...ms.map(m => m.s));
+        return ms.map(m => ({ ...m, h: top > 0 ? +(m.s / top * 100).toFixed(1) : 0, v: m.s > 0 ? spF((m.s)) : "", t: money(Math.round(m.s)),
+          parts: SP_CATS.filter(c => m.c[c] > 0).map(c => ({ c, f: +(m.c[c] / m.s * 100).toFixed(2) })) }));
+      });
+      const spUsed = computed(() => SP_CATS.filter(c => spMonths.value.some(m => m.c[c] > 0)));
+      const spCats = computed(() => { const ks = spSum.value.ks, n = ks.length; if (!n && !bills.value.length) return [];
+        const o = {}; ks.forEach(k => Object.entries(spByM.value[k].c).forEach(([c, a]) => o[c] = (o[c] || 0) + a / n));
+        bills.value.forEach(b => o[b.cat] = (o[b.cat] || 0) + (+b.amt || 0) * b.fq / 12);
+        const L = Object.entries(o).map(([c, a]) => ({ c, a })).filter(x => x.a > 0).sort((a, b) => b.a - a.a), top = L.length ? L[0].a : 1, T = L.reduce((s, x) => s + x.a, 0);
+        return L.map(x => ({ c: x.c, w: +(x.a / top * 100).toFixed(1), v: spF((x.a)), p: pct(x.a / T) })); });
+      // emergency cash: 6 / 9 / 12 months of spending vs cash set aside
+      const spBuf = computed(() => {
+        const m = +spMan.value > 0 ? +spMan.value : spSum.value.avgV; if (!(m > 0)) return null;
+        const cashV = +spCash.value > 0 ? +spCash.value : 0, scale = Math.max(12 * m, cashV) * 1.08;
+        const tiers = [6, 9, 12].map(k => ({ m: k, v: spF((k * m)), ok: cashV >= k * m, gap: spF((k * m - cashV)), p: +(k * m / scale * 100).toFixed(2) }));
+        return { m, cashV, tiers, mo: (cashV / m).toFixed(1), cashP: +(cashV / scale * 100).toFixed(2), short: cashV < 6 * m, basis: num(Math.round(m)), spendM: spF((m)) };
+      });
+      // passive income (Holdings tab: dividends + coupons) vs monthly spending
+      const spInc = computed(() => { const b = spBuf.value, a = pfTot.value.annV; if (!b || !(a > 0)) return null;
+        const mon = a / 12, gapV = b.m - mon;
+        return { p: pct(mon / b.m), w: Math.min(100, mon / b.m * 100), mon: spF((mon)), gapV, gap: gapV > 0 ? spF((gapV)) : "0", gapY: spF((gapV * 12)) }; });
 
       // ---- ticker lookup ----
       const q = ref(store.get("ticker") || "");
@@ -2429,6 +2681,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS,
         bonds, bdIn, bdMsg, BD_CUR, BD_FQ, addBond, removeBond, bdRows, bdTot, bdFx, bdCal,
         ovPool, ovCodes, toggleOv, ovRes, ovPair,
+        BL_FQ, bills, blIn, blMsg, blMon, addBill, removeBill, blTot, blRows, blCal,
+        SP_CATS, SP_COL, spend, spIn, spMsg, spNowM, addSpend, removeSpend, spRows, spPrev, copySpend, spSum, spMonths, spMonthsTop, spUsed, spCats, spCash, spMan, spBuf, spInc,
         hold, pfIn, pfMsg, pfBusy, pfFromWl, pickHold, removeHold, addHold, pfRows, pfTot, pfMix, pfMixK, sim, simRes, num, simPool, toggleCand, rkMsg, rkOpen
       };
     }
