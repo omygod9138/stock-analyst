@@ -931,7 +931,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           <div class="kpis">
             <div class="y main"><span class="lbl">{{ t('simCashOut') }}</span><span class="v" :title="simRes.PT">{{ simRes.P }}</span><span class="note">{{ t('simCostN', simRes.fees) }}</span></div>
             <div class="y"><span class="lbl">{{ t('simGain') }}</span><span class="v" :class="simRes.gC">{{ simRes.gain }}</span><span class="note">{{ t('simGainN') }}</span></div>
-            <div class="y sim-after" :class="'b-' + simRes.basis.c"><span class="lbl">{{ t('pfAnnual') }}</span><span class="sim-basis">{{ t(simRes.basis.k) }}<b v-if="simRes.basis.codes"> {{ simRes.basis.codes }}</b></span><span class="v">{{ simRes.after }}</span><span class="d" :class="simRes.dC">{{ simRes.delta }}</span><span class="note">{{ t('simBefore', simRes.before) }} · {{ simRes.flow }}</span></div>
+            <div class="y sim-after" :class="'b-' + simRes.basis.c"><span class="lbl">{{ t(bonds.length ? 'pfAnnualI' : 'pfAnnual') }}</span><span class="sim-basis">{{ t(simRes.basis.k) }}<b v-if="simRes.basis.codes"> {{ simRes.basis.codes }}</b></span><span class="v">{{ simRes.after }}</span><span class="d" :class="simRes.dC">{{ simRes.delta }}</span><span class="note">{{ t('simBefore', simRes.before) }} · {{ simRes.flow }}</span></div>
           </div>
           <h2>{{ t('simWhere', simRes.P) }}</h2>
           <div class="pf-wl sim-pool" v-for="g in simPool" :key="g.k"><span>{{ t(g.k) }}</span>
@@ -2611,7 +2611,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
               add: compact(+addAll.toFixed(0)), yld: spent > 0 ? t("planYldN", pct(addAll / spent)) : "", over: over.join(t("listSep")), skipped: skipped.join(t("listSep")) };
           } else plan = { mine, N, rows: [], addV: 0, spent: "0", spentT: "0", left: compact(+P.toFixed(0)), add: "0", yld: "", over: over.join(t("listSep")), skipped: skipped.join(t("listSep")) };
         }
-        let before = 0; hold.value.forEach(h => { before += h.div != null ? (+h.sh || 0) * h.div : 0; });
+        let before = bdTot.value.yrV; hold.value.forEach(h => { before += h.div != null ? (+h.sh || 0) * h.div : 0; });   // same base as the top card: dividends + bond coupons
         const after = before - lost + (plan ? plan.addV : 0), d = after - before;
         return { P: compact(+P.toFixed(0)), PT: money(+P.toFixed(2)), fees: compact(fees), gain: sold && Object.keys(sold).length ? signed(gain, compact) : "–", gC: dir(gain),
           before: compact(+before.toFixed(0)), after: compact(+after.toFixed(0)), delta: signed(d, x => compact(+x.toFixed(0))), dC: dir(d), cands, plan,
