@@ -150,6 +150,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .pf tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
 .pf tfoot td:first-child { color: var(--fg); font-family: var(--f-body); }
 .pf td.dv { color: var(--accent); font-weight: 700; }
+.pf-scroll { max-height: min(60vh, 560px); overflow: auto; }
+.pf-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); }
+.pf-scroll tfoot td { position: sticky; bottom: 0; z-index: 1; background: var(--panel); box-shadow: inset 0 2px 0 var(--line); }
 .pf-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
 @media (max-width: 480px) { .pf td input { width: 4.6em; font-size: 13px; padding: 3px 4px; } .pf .c-name, .pf .c-px { display: none; } .kpis.pf-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-sum .v { font-size: 18px; } .pf-add label { flex: 1 1 40%; } }
 .wl .open { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -618,7 +621,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         <div class="y"><span class="lbl">{{ t('pfCost') }}</span><span class="v" :title="pfTot.costT">{{ pfTot.cost }}</span><span class="note">{{ t('pfCount', hold.length) }}</span></div>
         <div class="y"><span class="lbl">{{ t('pfValue') }}</span><span class="v" :title="pfTot.valT">{{ pfTot.val }}</span><span class="d" :class="pfTot.plC">{{ t('pfPl', pfTot.pl) }}</span></div>
       </div>
-      <div class="tbl">
+      <div class="tbl pf-scroll">
         <table class="wl pf">
           <thead><tr><th>{{ t('wlCode') }}</th><th class="c-name">{{ t('wlName') }}</th><th>{{ t('pfShares') }}</th><th>{{ t('pfAvg') }}</th><th class="c-px">{{ t('wlPrice') }}</th><th>{{ t('pfDivYr') }}</th><th>{{ t('pfYocS') }}</th><th></th></tr></thead>
           <tbody>
