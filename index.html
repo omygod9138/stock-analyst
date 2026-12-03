@@ -1831,9 +1831,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           yoc: d != null && cost > 0 ? pct(d / cost) : "–", yld: d != null && px ? t("pfYldMkt", pct(d / px)) : "" };
       }));
       const pfTot = computed(() => {
-        let ann = 0, cost = 0, val = 0, costV = 0;
-        hold.value.forEach(h => { const sh = +h.sh || 0; ann += h.div != null ? sh * h.div : 0; cost += sh * (+h.cost || 0); if (h.close > 0) { val += sh * h.close; costV += sh * (+h.cost || 0); } });
-        const pl = val - costV;
+        let ann = 0, cost = 0, val = 0, valC = 0, costV = 0;
+        hold.value.forEach(h => { const sh = +h.sh || 0; ann += h.div != null ? sh * h.div : 0; cost += sh * (+h.cost || 0); if (h.close > 0) { val += sh * h.close; if (+h.cost > 0) { valC += sh * h.close; costV += sh * h.cost; } } });
+        const pl = valC - costV;   // gain/loss only over rows that have a cost; a blank cost would count its whole value as gain
         return { ann: compact(+ann.toFixed(0)), annT: money(+ann.toFixed(2)), mon: num(Math.round(ann / 12)),
           cost: compact(+cost.toFixed(0)), costT: money(+cost.toFixed(2)), val: compact(+val.toFixed(0)), valT: money(+val.toFixed(2)),
           pl: signed(pl, compact) + (costV > 0 ? " (" + signed(pl / costV * 100, x => x.toFixed(2)) + "%)" : ""), plC: dir(pl),
