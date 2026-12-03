@@ -153,6 +153,17 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .pf-scroll { max-height: min(60vh, 560px); overflow: auto; }
 .pf-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); }
 .pf-scroll tfoot td { position: sticky; bottom: 0; z-index: 1; background: var(--panel); box-shadow: inset 0 2px 0 var(--line); }
+.pf-mix { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.pf-mix svg { width: 120px; height: 120px; flex: none; transform: rotate(-90deg); }
+.pf-mix circle { fill: none; stroke-width: 6; }
+.pf-mix .s-stock { stroke: var(--accent); } .pf-mix .s-etf { stroke: var(--mark-buy); } .pf-mix .s-bg { stroke: var(--line); }
+.pf-mix h3 { margin: 0 0 6px; font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pf-mix ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pf-mix li { display: grid; grid-template-columns: 12px auto; column-gap: 8px; align-items: baseline; }
+.pf-mix .sw { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
+.pf-mix .sw.s-stock { background: var(--accent); } .pf-mix .sw.s-etf { background: var(--mark-buy); }
+.pf-mix b { font: 600 16px var(--f-mono); }
+.pf-mix small { grid-column: 2; font-size: 12px; color: var(--muted); }
 .pf-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
 @media (max-width: 480px) { .pf td input { width: 4.6em; font-size: 13px; padding: 3px 4px; } .pf .c-name, .pf .c-px { display: none; } .kpis.pf-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-sum .v { font-size: 18px; } .pf-add label { flex: 1 1 40%; } }
 .wl .open { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -621,6 +632,14 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         <div class="y"><span class="lbl">{{ t('pfCost') }}</span><span class="v" :title="pfTot.costT">{{ pfTot.cost }}</span><span class="note">{{ t('pfCount', hold.length) }}</span></div>
         <div class="y"><span class="lbl">{{ t('pfValue') }}</span><span class="v" :title="pfTot.valT">{{ pfTot.val }}</span><span class="d" :class="pfTot.plC">{{ t('pfPl', pfTot.pl) }}</span></div>
       </div>
+      <div class="pf-mix" v-if="pfMix">
+        <svg viewBox="0 0 42 42" role="img" :aria-label="t('pfMixA', pfMix.stock.p, pfMix.etf.p)"><circle class="s-bg" cx="21" cy="21" r="15.915"/>
+          <circle class="s-stock" cx="21" cy="21" r="15.915" :stroke-dasharray="pfMix.stock.f + ' ' + (100 - pfMix.stock.f)"/>
+          <circle class="s-etf" cx="21" cy="21" r="15.915" :stroke-dasharray="pfMix.etf.f + ' ' + (100 - pfMix.etf.f)" :stroke-dashoffset="-pfMix.stock.f"/></svg>
+        <div><h3>{{ t('pfMixH') }}</h3><ul>
+          <li v-for="k in ['stock', 'etf']" :key="k"><span class="sw" :class="'s-' + k"></span><span>{{ t(k === 'etf' ? 'pfEtf' : 'pfStock') }} <b>{{ pfMix[k].p }}</b></span>
+            <small>{{ t('pfMixN', pfMix[k].val, pfMix[k].n, pfMix[k].dp) }}</small></li></ul></div>
+      </div>
       <div class="tbl pf-scroll">
         <table class="wl pf">
           <thead><tr><th>{{ t('wlCode') }}</th><th class="c-name">{{ t('wlName') }}</th><th>{{ t('pfShares') }}</th><th>{{ t('pfAvg') }}</th><th class="c-px">{{ t('wlPrice') }}</th><th>{{ t('pfDivYr') }}</th><th>{{ t('pfYocS') }}</th><th></th></tr></thead>
@@ -696,7 +715,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1} (×{2})", "面額變更": "par value change", "分割": "split", "反分割": "reverse split",
       tabWatch: "Watchlist", tabNews: "News", newsEmpty: "Look up a TW stock code above to see its recent news here.", newsLoading: "Loading news for {0}…", newsFail: "Couldn't load news: {0}", newsNone: "No news for {0} in the last {1} days.", newsN: "{0} articles · last {1} days ({2} to {3})", newsHideForum: "Hide forum posts ({0})", newsMore: "Load {0} more days", newsSrc: "News via FinMind · links open the original site", newsSrcC: "News from 鉅亨網 (cnyes) · links open the article", newsNc: "{0} of {1} articles", newsNoneC: "鉅亨網 has no news for {0}.", newsMoreC: "Load 30 more", wlExport: "Export JSON", wlImport: "Import JSON", wlEmpty: "Stocks you look up are added here automatically. Click a row to open its details.",
       wlCode: "Code", wlName: "Name", wlPrice: "Price", wlDate: "As of", wlCount: "{0} stock{1} · click a row to open its details", wlRemove: "Remove {0}",
-      tabHold: "Holdings", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots", pfPl: "Unrealized gain/loss {0} (value − cost)",
+      tabHold: "Holdings", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots", pfPl: "Unrealized gain/loss {0} (value − cost)", pfMixH: "Stocks vs ETFs (market value)", pfStock: "Stocks", pfEtf: "ETFs", pfMixN: "{0} · {1} holdings · {2} of dividends", pfMixA: "Stocks {0}, ETFs {1}",
       wlBud: "Compare with a budget (NT$)", wlBudEnter: "Enter a budget to see how many shares, what it costs and the yearly dividend for each stock.",
       wlBudN: "Shares at each stock's latest close incl. 0.1425% fee (min NT$20); dividend = last 12 months per share × shares. #1 pays the most. Prices refresh once a day when you open this tab.",
       wlRank: "Rank", wlLiq: "Liquidity", wlLiab: "Liability",
@@ -825,7 +844,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1}（×{2}）", "面額變更": "面額變更", "分割": "分割", "反分割": "反分割",
       tabWatch: "追蹤清單", tabNews: "新聞", newsEmpty: "在上方查詢台股代號，即可在此查看近期新聞。", newsLoading: "正在載入 {0} 的新聞…", newsFail: "無法載入新聞：{0}", newsNone: "{0} 近 {1} 天沒有新聞。", newsN: "{0} 則 · 近 {1} 天（{2} 至 {3}）", newsHideForum: "隱藏論壇貼文（{0}）", newsMore: "再載入 {0} 天", newsSrc: "新聞來源 FinMind · 連結開啟原網站", newsSrcC: "新聞來源 鉅亨網 · 連結開啟原文", newsNc: "{0} / {1} 則", newsNoneC: "鉅亨網沒有 {0} 的新聞。", newsMoreC: "再載入 30 則", wlExport: "匯出 JSON", wlImport: "匯入 JSON", wlEmpty: "查詢過的股票會自動加入這裡。點選一列即可查看個股資訊。",
       wlCode: "代號", wlName: "名稱", wlPrice: "股價", wlDate: "資料日期", wlCount: "共 {0} 檔 · 點選一列查看個股資訊", wlRemove: "移除 {0}",
-      tabHold: "持股", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張", pfPl: "未實現損益 {0}（市值 − 成本）",
+      tabHold: "持股", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張", pfPl: "未實現損益 {0}（市值 − 成本）", pfMixH: "個股 vs ETF（市值）", pfStock: "個股", pfEtf: "ETF", pfMixN: "{0} · {1} 檔 · 占股利 {2}", pfMixA: "個股 {0}，ETF {1}",
       wlBud: "以相同預算比較（新台幣）", wlBudEnter: "輸入預算，即可看到每檔可買股數、成本與年股利。",
       wlBudN: "以各檔最新收盤價計算，含 0.1425% 手續費（最低 20 元）；年股利 = 近 12 個月每股股利 × 股數。第 1 名領最多。開啟此分頁時，股價每天自動更新一次。",
       wlRank: "排名", wlLiq: "流動性", wlLiab: "負債比",
@@ -1830,6 +1849,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           ann: ann != null ? compact(+ann.toFixed(0)) : "–", annT: ann != null ? money(+ann.toFixed(2)) : "", dps: d != null ? t("pfDps", money(d)) : "",
           yoc: d != null && cost > 0 ? pct(d / cost) : "–", yld: d != null && px ? t("pfYldMkt", pct(d / px)) : "" };
       }));
+      // stocks vs ETFs by market value (cost when no price yet); TW ETF codes start with 00 (0050, 00878, 00937B)
+      const pfMix = computed(() => {
+        const o = { stock: { v: 0, d: 0, n: 0 }, etf: { v: 0, d: 0, n: 0 } };
+        hold.value.forEach(h => { const sh = +h.sh || 0, g = o[/^00/.test(h.code) ? "etf" : "stock"]; g.n++;
+          g.v += sh * (h.close > 0 ? h.close : +h.cost || 0); g.d += h.div != null ? sh * h.div : 0; });
+        const V = o.stock.v + o.etf.v, D = o.stock.d + o.etf.d;
+        if (!(V > 0)) return null;
+        for (const k in o) { const g = o[k]; g.f = +(g.v / V * 100).toFixed(3); g.p = pct(g.v / V); g.val = compact(+g.v.toFixed(0)); g.dp = D > 0 ? pct(g.d / D) : "–"; }
+        return o;
+      });
       const pfTot = computed(() => {
         let ann = 0, cost = 0, val = 0, valC = 0, costV = 0;
         hold.value.forEach(h => { const sh = +h.sh || 0; ann += h.div != null ? sh * h.div : 0; cost += sh * (+h.cost || 0); if (h.close > 0) { val += sh * h.close; if (+h.cost > 0) { valC += sh * h.close; costV += sh * h.cost; } } });
@@ -1878,7 +1907,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
         watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr,
         news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS,
-        hold, pfIn, pfMsg, pfBusy, pfFromWl, pickHold, removeHold, addHold, pfRows, pfTot
+        hold, pfIn, pfMsg, pfBusy, pfFromWl, pickHold, removeHold, addHold, pfRows, pfTot, pfMix
       };
     }
   }).mount("#app");
