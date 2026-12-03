@@ -136,6 +136,22 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   .wl th:first-child, .wl td:first-child { padding-left: 0; }
   .wl th:last-child, .wl td:last-child { padding-right: 0; }
 }
+.pf-add { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: end; }
+.pf-add label { flex: 0 1 170px; }
+.pf-add .btn { font: 600 14px var(--f-body); color: var(--panel); background: var(--accent); border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; }
+.pf-add .btn:disabled { opacity: .6; cursor: progress; }
+.pf-wl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.pf-wl button { font: 500 12px var(--f-body); color: var(--fg); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.pf-wl button:hover { border-color: var(--accent); color: var(--accent); }
+.pf-wl button b { font-family: var(--f-mono); color: var(--accent); }
+.pf-sum { margin-top: 16px; }
+.pf tbody tr { cursor: default; }
+.pf td input { width: 7.5em; font: 500 14px var(--f-mono); padding: 4px 6px; text-align: right; }
+.pf tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
+.pf tfoot td:first-child { color: var(--fg); font-family: var(--f-body); }
+.pf td.dv { color: var(--accent); font-weight: 700; }
+.pf-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+@media (max-width: 480px) { .pf td input { width: 4.6em; font-size: 13px; padding: 3px 4px; } .pf .c-name, .pf .c-px { display: none; } .kpis.pf-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-sum .v { font-size: 18px; } .pf-add label { flex: 1 1 40%; } }
 .wl .open { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .wl .rm { font: 600 14px var(--f-body); color: var(--muted); background: none; border: 1px solid transparent; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
 .wl .rm:hover { color: var(--up); border-color: var(--line); }
@@ -583,6 +599,46 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       </table>
     </div>
   </section>
+  <section class="panel" id="pane-holdings" role="tabpanel" aria-labelledby="tab-holdings" :hidden="tab !== 'holdings'">
+    <form class="pf-add" autocomplete="off" @submit.prevent="addHold">
+      <label for="pfCode"><span>{{ t('code') }}</span><input id="pfCode" type="text" list="pfWlList" :placeholder="t('codePh')" maxlength="10" v-model="pfIn.code"></label>
+      <datalist id="pfWlList"><option v-for="w in watch" :key="w.code" :value="w.code">{{ w.name }}</option></datalist>
+      <label for="pfSh"><span>{{ t('pfShares') }}</span><input id="pfSh" type="number" inputmode="numeric" min="1" step="1" placeholder="1000" v-model="pfIn.sh"></label>
+      <label for="pfCost"><span>{{ t('pfAvg') }}</span><input id="pfCost" type="number" inputmode="decimal" min="0" step="any" :placeholder="t('pfAvgPh')" v-model="pfIn.cost"></label>
+      <button class="btn" type="submit" :disabled="pfBusy">{{ t('pfAdd') }}</button>
+    </form>
+    <p class="wl-msg" v-if="pfMsg" :class="{ no: pfMsg.bad }">{{ t(pfMsg.key, ...pfMsg.args) }}</p>
+    <div class="pf-wl" v-if="pfFromWl.length"><span>{{ t('pfFromWl') }}</span>
+      <button type="button" v-for="w in pfFromWl" :key="w.code" @click="pickHold(w)"><b>{{ w.code }}</b> {{ w.name }}</button></div>
+    <p class="det-empty" v-if="!hold.length">{{ t('pfEmpty') }}</p>
+    <template v-else>
+      <div class="kpis pf-sum">
+        <div class="y main"><span class="lbl">{{ t('pfAnnual') }}</span><span class="v" :title="pfTot.annT">{{ pfTot.ann }}</span><span class="note">{{ t('pfMonthly', pfTot.mon) }}</span></div>
+        <div class="y"><span class="lbl">{{ t('pfYoc') }}</span><span class="v">{{ pfTot.yoc }}</span><span class="note">{{ t('pfYldMkt', pfTot.yld) }}</span></div>
+        <div class="y"><span class="lbl">{{ t('pfCost') }}</span><span class="v" :title="pfTot.costT">{{ pfTot.cost }}</span><span class="note">{{ t('pfCount', hold.length) }}</span></div>
+        <div class="y"><span class="lbl">{{ t('pfValue') }}</span><span class="v" :title="pfTot.valT">{{ pfTot.val }}</span><span class="d" :class="pfTot.plC">{{ pfTot.pl }}</span></div>
+      </div>
+      <div class="tbl">
+        <table class="wl pf">
+          <thead><tr><th>{{ t('wlCode') }}</th><th class="c-name">{{ t('wlName') }}</th><th>{{ t('pfShares') }}</th><th>{{ t('pfAvg') }}</th><th class="c-px">{{ t('wlPrice') }}</th><th>{{ t('pfDivYr') }}</th><th>{{ t('pfYocS') }}</th><th></th></tr></thead>
+          <tbody>
+            <tr v-for="h in pfRows" :key="h.code">
+              <td><button type="button" class="open" @click="openWatch(h)">{{ h.code }}</button></td>
+              <td class="c-name">{{ h.name || '' }}</td>
+              <td><input type="number" min="0" step="1" inputmode="numeric" :aria-label="t('pfShares') + ' ' + h.code" v-model.number="hold[h.i].sh"><small>{{ h.lots }}</small></td>
+              <td><input type="number" min="0" step="any" inputmode="decimal" :aria-label="t('pfAvg') + ' ' + h.code" v-model.number="hold[h.i].cost"></td>
+              <td class="c-px" :title="h.date">{{ h.px }}<small :class="h.plC">{{ h.pl }}</small></td>
+              <td class="dv" :title="h.annT">{{ h.ann }}<small>{{ h.dps }}</small></td>
+              <td>{{ h.yoc }}<small>{{ h.yld }}</small></td>
+              <td><button type="button" class="rm" :aria-label="t('wlRemove', h.code)" @click="removeHold(h.code)">×</button></td>
+            </tr>
+          </tbody>
+          <tfoot><tr><td>{{ t('pfTotal') }}</td><td class="c-name"></td><td></td><td :title="pfTot.costT">{{ pfTot.cost }}</td><td class="c-px" :title="pfTot.valT">{{ pfTot.val }}</td><td class="dv" :title="pfTot.annT">{{ pfTot.ann }}</td><td>{{ pfTot.yoc }}</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="pf-note">{{ t('pfNote') }}</p>
+    </template>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
@@ -637,6 +693,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1} (×{2})", "面額變更": "par value change", "分割": "split", "反分割": "reverse split",
       tabWatch: "Watchlist", tabNews: "News", newsEmpty: "Look up a TW stock code above to see its recent news here.", newsLoading: "Loading news for {0}…", newsFail: "Couldn't load news: {0}", newsNone: "No news for {0} in the last {1} days.", newsN: "{0} articles · last {1} days ({2} to {3})", newsHideForum: "Hide forum posts ({0})", newsMore: "Load {0} more days", newsSrc: "News via FinMind · links open the original site", newsSrcC: "News from 鉅亨網 (cnyes) · links open the article", newsNc: "{0} of {1} articles", newsNoneC: "鉅亨網 has no news for {0}.", newsMoreC: "Load 30 more", wlExport: "Export JSON", wlImport: "Import JSON", wlEmpty: "Stocks you look up are added here automatically. Click a row to open its details.",
       wlCode: "Code", wlName: "Name", wlPrice: "Price", wlDate: "As of", wlCount: "{0} stock{1} · click a row to open its details", wlRemove: "Remove {0}",
+      tabHold: "Holdings", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots",
       wlBud: "Compare with a budget (NT$)", wlBudEnter: "Enter a budget to see how many shares, what it costs and the yearly dividend for each stock.",
       wlBudN: "Shares at each stock's latest close incl. 0.1425% fee (min NT$20); dividend = last 12 months per share × shares. #1 pays the most. Prices refresh once a day when you open this tab.",
       wlRank: "Rank", wlLiq: "Liquidity", wlLiab: "Liability",
@@ -765,6 +822,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1}（×{2}）", "面額變更": "面額變更", "分割": "分割", "反分割": "反分割",
       tabWatch: "追蹤清單", tabNews: "新聞", newsEmpty: "在上方查詢台股代號，即可在此查看近期新聞。", newsLoading: "正在載入 {0} 的新聞…", newsFail: "無法載入新聞：{0}", newsNone: "{0} 近 {1} 天沒有新聞。", newsN: "{0} 則 · 近 {1} 天（{2} 至 {3}）", newsHideForum: "隱藏論壇貼文（{0}）", newsMore: "再載入 {0} 天", newsSrc: "新聞來源 FinMind · 連結開啟原網站", newsSrcC: "新聞來源 鉅亨網 · 連結開啟原文", newsNc: "{0} / {1} 則", newsNoneC: "鉅亨網沒有 {0} 的新聞。", newsMoreC: "再載入 30 則", wlExport: "匯出 JSON", wlImport: "匯入 JSON", wlEmpty: "查詢過的股票會自動加入這裡。點選一列即可查看個股資訊。",
       wlCode: "代號", wlName: "名稱", wlPrice: "股價", wlDate: "資料日期", wlCount: "共 {0} 檔 · 點選一列查看個股資訊", wlRemove: "移除 {0}",
+      tabHold: "持股", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張",
       wlBud: "以相同預算比較（新台幣）", wlBudEnter: "輸入預算，即可看到每檔可買股數、成本與年股利。",
       wlBudN: "以各檔最新收盤價計算，含 0.1425% 手續費（最低 20 元）；年股利 = 近 12 個月每股股利 × 股數。第 1 名領最多。開啟此分頁時，股價每天自動更新一次。",
       wlRank: "排名", wlLiq: "流動性", wlLiab: "負債比",
@@ -1051,8 +1109,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   const LOT = 1000;
   const fee = amt => Math.max(FEE_MIN, Math.round(amt * FEE));
   const CODE_RE = /^[0-9A-Z]{4,6}$/;
-  const TABS = ["detail", "financials", "news", "watch"];
-  const TAB_LABEL = { detail: "tabDetail", financials: "tabFin", news: "tabNews", watch: "tabWatch" };
+  const TABS = ["detail", "financials", "news", "watch", "holdings"];
+  const TAB_LABEL = { detail: "tabDetail", financials: "tabFin", news: "tabNews", watch: "tabWatch", holdings: "tabHold" };
 
   createApp({
     setup() {
@@ -1070,7 +1128,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         document.title = t("title");
       }, { immediate: true });
 
-      // ---- tabs; #detail / #financials / #news / #watch deep-link to a tab ----
+      // ---- tabs; #detail / #financials / #news / #watch / #holdings deep-link to a tab ----
       let start = location.hash.slice(1);
       if (!TABS.includes(start)) start = store.get("tab");
       const tab = ref(TABS.includes(start) ? start : "detail");
@@ -1706,6 +1764,79 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         }
       }
 
+      // ---- holdings: stocks owned (shares, avg cost) -> estimated yearly cash dividends; localStorage "holdings" ----
+      let h0 = [];
+      try { h0 = JSON.parse(store.get("holdings") || "[]").filter(x => x && CODE_RE.test(x.code)); } catch (e) {}
+      const hold = ref(h0);
+      on(hold, v => store.set("holdings", JSON.stringify(v)), { deep: true });
+      const pfIn = reactive({ code: "", sh: "", cost: "" });
+      const pfMsg = ref(null), pfBusy = ref(false), pfBusySet = new Set();
+      const pfFromWl = computed(() => watch.value.filter(w => !hold.value.some(h => h.code === w.code)));
+      const pickHold = w => { pfIn.code = w.code; pfIn.cost = ""; nextTick(() => document.getElementById("pfSh").focus()); };
+      const removeHold = code => { hold.value = hold.value.filter(x => x.code !== code); pfMsg.value = null; };
+      async function addHold() {
+        const code = String(pfIn.code).trim().toUpperCase(), sh = Math.floor(parseFloat(pfIn.sh));
+        if (!CODE_RE.test(code) || !(sh > 0)) { pfMsg.value = { key: "pfBad", args: [], bad: true }; return; }
+        pfBusy.value = true; pfMsg.value = { key: "pfLoading", args: [code] };
+        try {
+          const twToday = iso(new Date(Date.now() + 8 * 36e5));
+          let q = watch.value.find(w => w.code === code && w.pAt === twToday && w.close > 0 && w.div != null), name = q ? q.name : null;
+          if (!q) {
+            const [qt, info] = await Promise.all([quoteOf(code), (watch.value.find(w => w.code === code) || {}).name ? null : fm("TaiwanStockInfo", code, "1990-01-01").catch(() => [])]);
+            q = { ...qt, pAt: twToday }; name = info ? (info[0] && info[0].stock_name) || "" : watch.value.find(w => w.code === code).name;
+          } else q = { close: q.close, div: q.div, date: q.date, pAt: q.pAt };
+          const lv = await liveOf(code);
+          if (lv && lv.date >= q.date) q = { ...q, close: lv.price, date: lv.date };
+          let cost = parseFloat(pfIn.cost); if (!(cost > 0)) cost = q.close;
+          const i = hold.value.findIndex(h => h.code === code);
+          if (i >= 0) {
+            const h = hold.value[i], n = (h.sh || 0) + sh, c = n > 0 ? +(((h.sh || 0) * (h.cost || 0) + sh * cost) / n).toFixed(4) : cost;
+            hold.value[i] = { ...h, ...q, sh: n, cost: c };
+            pfMsg.value = { key: "pfMerged", args: [num(n), (h.name ? h.name + " " : "") + code, money(c)] };
+          } else {
+            hold.value.push({ code, name: name || "", sh, cost: +cost.toFixed(4), ...q });
+            pfMsg.value = { key: "pfAdded", args: [num(sh), (name ? name + " " : "") + code] };
+          }
+          pfIn.code = ""; pfIn.sh = ""; pfIn.cost = "";
+        } catch (err) {
+          pfMsg.value = { key: "pfFail", args: [code, err.message], bad: true };
+        } finally { pfBusy.value = false; }
+      }
+      // refresh close + 12-month dividend once a Taipei day, then lay the live price over it
+      on([tab, () => hold.value.map(h => h.code).join()], async () => {
+        if (tab.value !== "holdings") return;
+        const twToday = iso(new Date(Date.now() + 8 * 36e5));
+        await Promise.all(hold.value.filter(h => h.pAt !== twToday && !pfBusySet.has(h.code)).map(async h => {
+          pfBusySet.add(h.code);
+          try {
+            const qt = await quoteOf(h.code), i = hold.value.findIndex(x => x.code === h.code);
+            if (i >= 0) hold.value[i] = { ...hold.value[i], ...qt, pAt: twToday };
+          } catch (err) { /* keep the saved numbers, try again next visit */ }
+          finally { pfBusySet.delete(h.code); }
+        }));
+        await Promise.all(hold.value.map(async h => {
+          const lv = await liveOf(h.code), i = hold.value.findIndex(x => x.code === h.code);
+          if (lv && i >= 0 && lv.date >= (hold.value[i].date || "")) hold.value[i] = { ...hold.value[i], close: lv.price, date: lv.date };
+        }));
+      }, { immediate: true });
+      const pfRows = computed(() => hold.value.map((h, i) => {
+        const sh = +h.sh || 0, cost = +h.cost || 0, px = h.close > 0 ? h.close : null, d = h.div != null ? +h.div : null;
+        const ann = d != null ? sh * d : null, pl = px != null && cost > 0 ? sh * (px - cost) : null, lots = Math.floor(sh / LOT);
+        return { ...h, i, lots: lots ? t("pfLots", num(lots)) + (sh % LOT ? " +" + num(sh % LOT) : "") : "",
+          px: px != null ? money(px) : "–", pl: pl != null ? signed(pl, compact) : "", plC: pl != null ? dir(pl) : "",
+          ann: ann != null ? compact(+ann.toFixed(0)) : "–", annT: ann != null ? money(+ann.toFixed(2)) : "", dps: d != null ? t("pfDps", money(d)) : "",
+          yoc: d != null && cost > 0 ? pct(d / cost) : "–", yld: d != null && px ? t("pfYldMkt", pct(d / px)) : "" };
+      }));
+      const pfTot = computed(() => {
+        let ann = 0, cost = 0, val = 0, costV = 0;
+        hold.value.forEach(h => { const sh = +h.sh || 0; ann += h.div != null ? sh * h.div : 0; cost += sh * (+h.cost || 0); if (h.close > 0) { val += sh * h.close; costV += sh * (+h.cost || 0); } });
+        const pl = val - costV;
+        return { ann: compact(+ann.toFixed(0)), annT: money(+ann.toFixed(2)), mon: num(Math.round(ann / 12)),
+          cost: compact(+cost.toFixed(0)), costT: money(+cost.toFixed(2)), val: compact(+val.toFixed(0)), valT: money(+val.toFixed(2)),
+          pl: signed(pl, compact) + (costV > 0 ? " (" + signed(pl / costV * 100, x => x.toFixed(2)) + "%)" : ""), plC: dir(pl),
+          yoc: cost > 0 ? pct(ann / cost) : "–", yld: val > 0 ? pct(ann / val) : "–" };
+      });
+
       // ---- ticker lookup ----
       const q = ref(store.get("ticker") || "");
       const loading = ref(false);
@@ -1743,7 +1874,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         q, loading, tick, tickParts, go,
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
         watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr,
-        news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS
+        news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS,
+        hold, pfIn, pfMsg, pfBusy, pfFromWl, pickHold, removeHold, addHold, pfRows, pfTot
       };
     }
   }).mount("#app");
