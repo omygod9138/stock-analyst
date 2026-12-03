@@ -10,17 +10,17 @@
 /* Layout: inputs ticket on the left, results ledger on the right; stacks on phone */
 :root {
   --bg: #f3f5f2; --panel: #ffffff; --fg: #1b2420; --muted: #5d6b64; --line: #d9e0db;
-  --accent: #1f6b52; --up: #b4462f; --down: #1f6b52; --mark-old: #8a9790; --mark-buy: #c08a1e; --bond: #3b6ea5;
+  --accent: #1f6b52; --up: #b4462f; --down: #1f6b52; --mark-old: #8a9790; --mark-buy: #c08a1e; --bond: #3b6ea5; --bondi: #7a4f9a;
   --f-display: "Fraunces", Georgia, serif;
   --f-body: "IBM Plex Sans", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #121715; --panel: #1a211e; --fg: #e4ebe6; --muted: #93a29a; --line: #2c3631;
-  --accent: #5cc49b; --up: #ef8a72; --down: #5cc49b; --mark-old: #7d8a83; --mark-buy: #e2b14e; --bond: #7fa8d8; color-scheme: dark } }
+  --accent: #5cc49b; --up: #ef8a72; --down: #5cc49b; --mark-old: #7d8a83; --mark-buy: #e2b14e; --bond: #7fa8d8; --bondi: #b996d8; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #121715; --panel: #1a211e; --fg: #e4ebe6; --muted: #93a29a; --line: #2c3631;
-  --accent: #5cc49b; --up: #ef8a72; --down: #5cc49b; --mark-old: #7d8a83; --mark-buy: #e2b14e; --bond: #7fa8d8; color-scheme: dark }
+  --accent: #5cc49b; --up: #ef8a72; --down: #5cc49b; --mark-old: #7d8a83; --mark-buy: #e2b14e; --bond: #7fa8d8; --bondi: #b996d8; color-scheme: dark }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 40px; }
@@ -156,14 +156,31 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .pf-mix { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
 .pf-mix svg { width: 120px; height: 120px; flex: none; transform: rotate(-90deg); }
 .pf-mix circle { fill: none; stroke-width: 6; }
-.pf-mix .s-stock { stroke: var(--accent); } .pf-mix .s-etf { stroke: var(--mark-buy); } .pf-mix .s-bond { stroke: var(--bond); } .pf-mix .s-bg { stroke: var(--line); }
+.pf-mix .s-stock { stroke: var(--accent); } .pf-mix .s-etf { stroke: var(--mark-buy); } .pf-mix .s-bond { stroke: var(--bond); } .pf-mix .s-bondI { stroke: var(--bondi); } .pf-mix .s-bg { stroke: var(--line); }
 .pf-mix h3 { margin: 0 0 6px; font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .pf-mix ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pf-mix li { display: grid; grid-template-columns: 12px auto; column-gap: 8px; align-items: baseline; }
 .pf-mix .sw { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
-.pf-mix .sw.s-stock { background: var(--accent); } .pf-mix .sw.s-etf { background: var(--mark-buy); } .pf-mix .sw.s-bond { background: var(--bond); }
+.pf-mix .sw.s-stock { background: var(--accent); } .pf-mix .sw.s-etf { background: var(--mark-buy); } .pf-mix .sw.s-bond { background: var(--bond); } .pf-mix .sw.s-bondI { background: var(--bondi); }
 .pf-mix b { font: 600 16px var(--f-mono); }
 .pf-mix small { grid-column: 2; font-size: 12px; color: var(--muted); }
+.pf-bd { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 4px; }
+.pf-bd .pf-add { margin-top: 10px; }
+.pf-bd .pf-add label.w { flex: 1 1 220px; }
+.pf-add select { font: 500 14px var(--f-body); padding: 9px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.pf.bd td input { width: 6.5em; }
+.pf.bd td input.dt { width: 9.5em; text-align: left; }
+.pf.bd td:first-child { text-align: left; max-width: 14em; white-space: normal; color: var(--fg); font: 500 14px var(--f-body); }
+.bd-fx { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.bd-cal { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.bd-cal h3 { margin: 0 0 10px; font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.bd-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 104px; }
+.bd-bars div { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; font-size: 11px; color: var(--muted); min-width: 0; }
+.bd-bars span { display: block; background: var(--bondi); border-radius: 3px 3px 0 0; min-height: 2px; margin-bottom: 4px; }
+.bd-bars span.z { background: var(--line); }
+@media (max-width: 480px) { .pf.bd td input { width: 4.4em; } .pf.bd td:first-child { font-size: 12px; max-width: 6em; } .pf.bd td, .pf.bd th { padding-left: 4px; padding-right: 4px; } .bd-bars { gap: 2px; } .bd-bars div { font-size: 9px; } .bd-bars b { visibility: hidden; } }
+.bd-bars div { white-space: nowrap; overflow: hidden; }
+.bd-bars b { font: 500 10px var(--f-mono); color: var(--fg); display: block; height: 14px; overflow: hidden; }
 .pf-sim { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 4px; }
 .pf-sim .sim-row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: end; margin-top: 10px; }
 .pf-sim .sim-row label { flex: 0 1 170px; }
@@ -651,22 +668,22 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     <p class="wl-msg" v-if="pfMsg" :class="{ no: pfMsg.bad }">{{ t(pfMsg.key, ...pfMsg.args) }}</p>
     <div class="pf-wl" v-if="pfFromWl.length"><span>{{ t('pfFromWl') }}</span>
       <button type="button" v-for="w in pfFromWl" :key="w.code" @click="pickHold(w)"><b>{{ w.code }}</b> {{ w.name }}</button></div>
-    <p class="det-empty" v-if="!hold.length">{{ t('pfEmpty') }}</p>
-    <template v-else>
+    <p class="det-empty" v-if="!hold.length && !bonds.length">{{ t('pfEmpty') }}</p>
+    <template v-if="hold.length || bonds.length">
       <div class="kpis pf-sum">
-        <div class="y main"><span class="lbl">{{ t('pfAnnual') }}</span><span class="v" :title="pfTot.annT">{{ pfTot.ann }}</span><span class="note">{{ t('pfMonthly', pfTot.mon) }}</span></div>
+        <div class="y main"><span class="lbl">{{ t(bonds.length ? 'pfAnnualI' : 'pfAnnual') }}</span><span class="v" :title="pfTot.annT">{{ pfTot.ann }}</span><span class="note">{{ t('pfMonthly', pfTot.mon) }}</span><span class="note" v-if="bonds.length">{{ t('pfSplit', pfTot.div, pfTot.cpn) }}</span></div>
         <div class="y"><span class="lbl">{{ t('pfYoc') }}</span><span class="v">{{ pfTot.yoc }}</span><span class="note">{{ t('pfYldMkt', pfTot.yld) }}</span></div>
-        <div class="y"><span class="lbl">{{ t('pfCost') }}</span><span class="v" :title="pfTot.costT">{{ pfTot.cost }}</span><span class="note">{{ t('pfCount', hold.length) }}</span></div>
+        <div class="y"><span class="lbl">{{ t('pfCost') }}</span><span class="v" :title="pfTot.costT">{{ pfTot.cost }}</span><span class="note">{{ bonds.length ? t('pfCountB', hold.length, bonds.length) : t('pfCount', hold.length) }}</span></div>
         <div class="y"><span class="lbl">{{ t('pfValue') }}</span><span class="v" :title="pfTot.valT">{{ pfTot.val }}</span><span class="d" :class="pfTot.plC">{{ t('pfPl', pfTot.pl) }}</span></div>
       </div>
       <div class="pf-mix" v-if="pfMix">
-        <svg viewBox="0 0 42 42" role="img" :aria-label="t('pfMixA', pfMix.stock.p, pfMix.etf.p, pfMix.bond.p)"><circle class="s-bg" cx="21" cy="21" r="15.915"/>
+        <svg viewBox="0 0 42 42" role="img" :aria-label="t('pfMixA', pfMix.stock.p, pfMix.etf.p, pfMix.bond.p, pfMix.bondI.p)"><circle class="s-bg" cx="21" cy="21" r="15.915"/>
           <circle v-for="k in pfMixK" :key="k" :class="'s-' + k" cx="21" cy="21" r="15.915" :stroke-dasharray="pfMix[k].f + ' ' + (100 - pfMix[k].f)" :stroke-dashoffset="-pfMix[k].o"/></svg>
         <div><h3>{{ t('pfMixH') }}</h3><ul>
-          <li v-for="k in pfMixK" :key="k" v-show="pfMix[k].n"><span class="sw" :class="'s-' + k"></span><span>{{ t({ stock: 'pfStock', etf: 'pfEtf', bond: 'pfBond' }[k]) }} <b>{{ pfMix[k].p }}</b></span>
+          <li v-for="k in pfMixK" :key="k" v-show="pfMix[k].n"><span class="sw" :class="'s-' + k"></span><span>{{ t({ stock: 'pfStock', etf: 'pfEtf', bond: 'pfBond', bondI: 'pfBondI' }[k]) }} <b>{{ pfMix[k].p }}</b></span>
             <small>{{ t('pfMixN', pfMix[k].val, pfMix[k].n, pfMix[k].dp) }}</small></li></ul></div>
       </div>
-      <div class="tbl pf-scroll">
+      <div class="tbl pf-scroll" v-if="hold.length">
         <table class="wl pf">
           <thead><tr><th>{{ t('wlCode') }}</th><th class="c-name">{{ t('wlName') }}</th><th>{{ t('pfShares') }}</th><th>{{ t('pfAvg') }}</th><th class="c-px">{{ t('wlPrice') }}</th><th>{{ t('pfDivYr') }}</th><th>{{ t('pfYocS') }}</th><th></th></tr></thead>
           <tbody>
@@ -683,7 +700,51 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           </tbody>
           <tfoot><tr><td>{{ t('pfTotal') }}</td><td class="c-name"></td><td></td><td :title="pfTot.costT">{{ pfTot.cost }}</td><td class="c-px" :title="pfTot.valT">{{ pfTot.val }}</td><td class="dv" :title="pfTot.annT">{{ pfTot.ann }}</td><td>{{ pfTot.yoc }}</td><td></td></tr></tfoot>
         </table>
-      </div>
+    </template>
+    <div class="pf-bd">
+      <h2>{{ t('bdH') }}</h2>
+      <p class="pf-note">{{ t('bdIntro') }}</p>
+      <form class="pf-add" autocomplete="off" @submit.prevent="addBond">
+        <label class="w"><span>{{ t('bdName') }}</span><input type="text" maxlength="60" :placeholder="t('bdNamePh')" v-model="bdIn.name"></label>
+        <label><span>{{ t('bdCur') }}</span><select v-model="bdIn.cur"><option v-for="c in BD_CUR" :key="c" :value="c">{{ c }}</option></select></label>
+        <label><span>{{ t('bdFace') }}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="10000" v-model="bdIn.face"></label>
+        <label><span>{{ t('bdCpn') }}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="4.5" v-model="bdIn.cpn"></label>
+        <label><span>{{ t('bdFq') }}</span><select v-model.number="bdIn.fq"><option v-for="f in BD_FQ" :key="f" :value="f">{{ t('bdFq' + f) }}</option></select></label>
+        <label><span>{{ t('bdMat') }}</span><input type="date" v-model="bdIn.mat"></label>
+        <label><span>{{ t('bdCost') }}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="100" v-model="bdIn.cost"></label>
+        <button class="btn" type="submit">{{ t('bdAdd') }}</button>
+      </form>
+      <p class="wl-msg" v-if="bdMsg" :class="{ no: bdMsg.bad }">{{ t(bdMsg.key, ...bdMsg.args) }}</p>
+      <template v-if="bonds.length">
+        <div class="tbl pf-scroll">
+          <table class="wl pf bd">
+            <thead><tr><th>{{ t('bdName') }}</th><th>{{ t('bdFace') }}</th><th>{{ t('bdCpn') }}</th><th class="c-px">{{ t('bdPx') }}</th><th class="c-name">{{ t('bdMat') }}</th><th>{{ t('bdCpnYr') }}</th><th>{{ t('bdNext') }}</th><th></th></tr></thead>
+            <tbody>
+              <tr v-for="b in bdRows" :key="b.id">
+                <td>{{ b.name }}<small>{{ b.cur }}</small></td>
+                <td><input type="number" min="0" step="any" inputmode="decimal" :aria-label="t('bdFace') + ' ' + b.name" v-model.number="bonds[b.i].face"></td>
+                <td><input type="number" min="0" step="any" inputmode="decimal" :aria-label="t('bdCpn') + ' ' + b.name" v-model.number="bonds[b.i].cpn"><small>{{ b.fqT }}</small></td>
+                <td class="c-px"><input type="number" min="0" step="any" inputmode="decimal" :placeholder="b.pxPh" :aria-label="t('bdPx') + ' ' + b.name" v-model.number="bonds[b.i].px"><small :class="b.plC">{{ b.pl }}</small></td>
+                <td class="c-name"><input class="dt" type="date" :aria-label="t('bdMat') + ' ' + b.name" v-model="bonds[b.i].mat"><small>{{ b.left }}</small></td>
+                <td class="dv" :title="b.yrT">{{ b.yr }}<small>{{ b.yrL }}</small></td>
+                <td>{{ b.next }}<small>{{ b.nextA }}</small></td>
+                <td><button type="button" class="rm" :aria-label="t('wlRemove', b.name)" @click="removeBond(b.id)">×</button></td>
+              </tr>
+            </tbody>
+            <tfoot><tr><td>{{ t('pfTotal') }}</td><td></td><td></td><td class="c-px"></td><td class="c-name"></td><td class="dv" :title="bdTot.yrT">{{ bdTot.yr }}</td><td></td><td></td></tr></tfoot>
+          </table>
+        </div>
+        <p class="bd-fx" v-for="f in bdFx" :key="f.c" :class="{ no: !f.r }">{{ f.r ? t('bdFx', f.c, f.r, f.date) : t('bdFxNa', f.c) }}</p>
+        <div class="bd-cal">
+          <h3>{{ t('bdCal') }}</h3>
+          <div class="bd-bars" role="img" :aria-label="t('bdCal')">
+            <div v-for="m in bdCal" :key="m.k" :title="m.k + ': ' + m.t"><b>{{ m.v }}</b><span :class="{ z: !m.h }" :style="{ height: (m.h * 0.7) + 'px' }"></span>{{ m.m }}</div>
+          </div>
+        </div>
+        <p class="pf-note">{{ t('bdNote') }}</p>
+      </template>
+    </div>
+    <template v-if="hold.length">
       <div class="pf-sim">
         <h2>{{ t('simH') }}</h2>
         <p class="pf-note">{{ t('simIntro') }}</p>
@@ -801,7 +862,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1} (×{2})", "面額變更": "par value change", "分割": "split", "反分割": "reverse split",
       tabWatch: "Watchlist", tabNews: "News", newsEmpty: "Look up a TW stock code above to see its recent news here.", newsLoading: "Loading news for {0}…", newsFail: "Couldn't load news: {0}", newsNone: "No news for {0} in the last {1} days.", newsN: "{0} articles · last {1} days ({2} to {3})", newsHideForum: "Hide forum posts ({0})", newsMore: "Load {0} more days", newsSrc: "News via FinMind · links open the original site", newsSrcC: "News from 鉅亨網 (cnyes) · links open the article", newsNc: "{0} of {1} articles", newsNoneC: "鉅亨網 has no news for {0}.", newsMoreC: "Load 30 more", wlExport: "Export JSON", wlImport: "Import JSON", wlEmpty: "Stocks you look up are added here automatically. Click a row to open its details.",
       wlCode: "Code", wlName: "Name", wlPrice: "Price", wlDate: "As of", wlCount: "{0} stock{1} · click a row to open its details", wlRemove: "Remove {0}",
-      tabHold: "Holdings", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots", pfPl: "Unrealized gain/loss {0} (value − cost)", pfMixH: "Stocks vs ETFs vs bond ETFs (market value)", pfStock: "Stocks", pfEtf: "Stock ETFs", pfBond: "Bond ETFs", pfMixN: "{0} · {1} holdings · {2} of dividends", pfMixA: "Stocks {0}, stock ETFs {1}, bond ETFs {2}", simH: "What-if simulator", rkH: "Risk", rkLow: "Low", rkMid: "Medium", rkHigh: "High", rkNa: "Not checked yet", rkStreak: "Paid {0} years in a row", rkCuts: "{0} cut(s) over 25% in 5 years", rkNoCut: "No big cut in 5 years", rkPayout: "Pays {0} of earnings", rkPayNeg: "Losing money (EPS ≤ 0)", rkLiab: "Debt {0} (sector norm {1})", rkLiabN: "Debt {0}", rkLiq: "Liquidity {0}/100", rkVol: "Swings {0}/yr · worst drop {1}", rkEtf: "ETF: already spread over many stocks", rkLoading: "Checking risk… {0}/{1}", rkFail: "Couldn't load risk data for {0} (FinMind limit?). Try again later.", planCapS: "Max % per stock", planCapX: "Max % per sector", planSkipRed: "Skip high risk", planCapStock: "hit stock limit", planCapSec: "hit sector limit", planOver: "Already over your limits: {0}", planSkipped: "Skipped (high risk or no room): {0}", planH: "Split plan", planN: "Split across top", planW: "Split by", planEq: "Equal amounts", planYld: "Weighted by yield", planLots: "Whole lots only", planWt: "Share", planAmt: "Amount", planLeft: "{0} left over", planYldN: "{0} yield", planTry: "Try this plan", planShort: "split plan", planNote: "Takes the highest-yield candidates you're comparing, skips high-risk ones if ticked, and splits the cash so no stock or sector goes over your limits (share of the whole portfolio after the trade; ETFs are exempt since they're already spread out). Risk: each check scores amber 1, red 2; 4+ points = high, 2–3 = medium. Losing money, paying out over 100% of earnings, or debt well above the sector norm is high on its own. Checks: years paid in a row (stocks ≥10 green, <5 red), dividend cuts over 25% in 5 years, payout ratio (≤70% green), debt vs sector norm, liquidity, 1-year price swings (≤30% green, >45% red; bond ETFs ≤12% / >20%). Data: FinMind, refreshed weekly. It's a calculator, not investment advice.", simFromHold: "Holdings:", simFromWl: "Watchlist:", simPoolAll: "Comparing all of them. Tap to choose which ones to compare.", simPoolN: "Comparing {0} chosen.", simPoolClear: "Compare all", simIntro: "Try selling some shares and see where the cash earns the most dividends. Nothing here changes your holdings.", simSell: "Sell", simRm: "Remove this sale", simAddSell: "+ Add a sale", simCash: "Extra cash to invest", simCashOut: "Cash to reinvest", simCostN: "After fee + transaction tax ({0})", simGain: "Realized gain/loss", simGainN: "Sale proceeds − your avg cost", simBefore: "Now {0} per year", simWhere: "Where {0} earns the most dividends", simNoCand: "No holdings or watchlist stocks with a 12-month dividend to compare.", simBuy: "Can buy", simAddDiv: "+ Dividend / yr", simPick: "Try", simHeld: "held", simWatch: "watchlist", simNote: "Ranked by dividend yield at today's price (last 12 months of cash dividends), from your holdings and watchlist. Buy includes the 0.1425% fee. Sale tax: 0.3% stocks, 0.1% ETFs, 0% bond ETFs. Yield only: check financials before buying.",
+      tabHold: "Holdings", bdH: "Bonds", bdIntro: "Add bonds you hold directly (government or corporate, TWD or foreign currency). Payment dates are counted back from the maturity date; the yearly figure is the coupons due in the next 12 months.", bdName: "Bond", bdNamePh: "e.g. US Treasury 2034", bdCur: "Currency", bdFace: "Face value", bdCpn: "Coupon %", bdFq: "Pays", bdFq1: "Yearly", bdFq2: "Twice a year", bdFq4: "Quarterly", bdFq12: "Monthly", bdMat: "Maturity", bdCost: "Buy price (% of face)", bdAdd: "Add bond", bdBad: "Enter a face value above 0, a coupon rate and a maturity date after today.", bdAdded: "Added {0}.", bdPx: "Price % of face", bdCpnYr: "Coupons / yr (TWD)", bdNext: "Next payment", bdYrs: "{0} yrs left", bdMatured: "Matured", bdYoc: "{0} on cost", bdFx: "1 {0} = {1} TWD (Bank of Taiwan spot buying, {2})", bdFxNa: "No {0} rate yet, so those bonds are left out of the totals.", bdCal: "Coupons by month, next 12 months (TWD)", bdNote: "Before tax and fees. Foreign coupons are converted at Bank of Taiwan's spot buying rate (via FinMind), refreshed once a day. Price % is your broker's quote as % of face (blank = buy price); it only changes market value and gain/loss. Coupon dates assume the bond pays on its maturity day's anniversaries.", pfAnnualI: "Est. income per year", pfSplit: "Dividends {0} · coupons {1}", pfCountB: "{0} holdings · {1} bonds", pfBondI: "Bonds", pfShares: "Shares", pfAvg: "Avg cost", pfAvgPh: "blank = price", pfAdd: "Add / buy more", pfFromWl: "From watchlist:", pfEmpty: "Add the stocks you own: type a code (or pick one from your watchlist), the number of shares and your average cost. Adding a code you already hold again adds the shares and re-averages the cost.", pfAnnual: "Est. dividends per year", pfMonthly: "≈ {0} per month", pfYoc: "Yield on cost", pfYldMkt: "{0} at today's prices", pfCost: "Total cost", pfCount: "{0} holdings", pfValue: "Market value", pfDivYr: "Dividend / yr", pfYocS: "Yield on cost", pfTotal: "Total", pfNote: "Estimate = cash dividends paid per share in the last 12 months × your shares, before tax and the 2.11% NHI supplementary premium. Prices and dividends refresh once a day; live price during trading hours.", pfBad: "Enter a TW code and a share count above 0.", pfLoading: "Looking up {0}…", pfFail: "Couldn't add {0}: {1}", pfAdded: "Added {0} shares of {1}.", pfMerged: "{1}: now {0} shares, avg cost {2}.", pfDps: "{0} / sh", pfLots: "{0} lots", pfPl: "Unrealized gain/loss {0} (value − cost)", pfMixH: "Stocks vs ETFs vs bonds (market value)", pfStock: "Stocks", pfEtf: "Stock ETFs", pfBond: "Bond ETFs", pfMixN: "{0} · {1} holdings · {2} of income", pfMixA: "Stocks {0}, stock ETFs {1}, bond ETFs {2}, bonds {3}", simH: "What-if simulator", rkH: "Risk", rkLow: "Low", rkMid: "Medium", rkHigh: "High", rkNa: "Not checked yet", rkStreak: "Paid {0} years in a row", rkCuts: "{0} cut(s) over 25% in 5 years", rkNoCut: "No big cut in 5 years", rkPayout: "Pays {0} of earnings", rkPayNeg: "Losing money (EPS ≤ 0)", rkLiab: "Debt {0} (sector norm {1})", rkLiabN: "Debt {0}", rkLiq: "Liquidity {0}/100", rkVol: "Swings {0}/yr · worst drop {1}", rkEtf: "ETF: already spread over many stocks", rkLoading: "Checking risk… {0}/{1}", rkFail: "Couldn't load risk data for {0} (FinMind limit?). Try again later.", planCapS: "Max % per stock", planCapX: "Max % per sector", planSkipRed: "Skip high risk", planCapStock: "hit stock limit", planCapSec: "hit sector limit", planOver: "Already over your limits: {0}", planSkipped: "Skipped (high risk or no room): {0}", planH: "Split plan", planN: "Split across top", planW: "Split by", planEq: "Equal amounts", planYld: "Weighted by yield", planLots: "Whole lots only", planWt: "Share", planAmt: "Amount", planLeft: "{0} left over", planYldN: "{0} yield", planTry: "Try this plan", planShort: "split plan", planNote: "Takes the highest-yield candidates you're comparing, skips high-risk ones if ticked, and splits the cash so no stock or sector goes over your limits (share of the whole portfolio after the trade; ETFs are exempt since they're already spread out). Risk: each check scores amber 1, red 2; 4+ points = high, 2–3 = medium. Losing money, paying out over 100% of earnings, or debt well above the sector norm is high on its own. Checks: years paid in a row (stocks ≥10 green, <5 red), dividend cuts over 25% in 5 years, payout ratio (≤70% green), debt vs sector norm, liquidity, 1-year price swings (≤30% green, >45% red; bond ETFs ≤12% / >20%). Data: FinMind, refreshed weekly. It's a calculator, not investment advice.", simFromHold: "Holdings:", simFromWl: "Watchlist:", simPoolAll: "Comparing all of them. Tap to choose which ones to compare.", simPoolN: "Comparing {0} chosen.", simPoolClear: "Compare all", simIntro: "Try selling some shares and see where the cash earns the most dividends. Nothing here changes your holdings.", simSell: "Sell", simRm: "Remove this sale", simAddSell: "+ Add a sale", simCash: "Extra cash to invest", simCashOut: "Cash to reinvest", simCostN: "After fee + transaction tax ({0})", simGain: "Realized gain/loss", simGainN: "Sale proceeds − your avg cost", simBefore: "Now {0} per year", simWhere: "Where {0} earns the most dividends", simNoCand: "No holdings or watchlist stocks with a 12-month dividend to compare.", simBuy: "Can buy", simAddDiv: "+ Dividend / yr", simPick: "Try", simHeld: "held", simWatch: "watchlist", simNote: "Ranked by dividend yield at today's price (last 12 months of cash dividends), from your holdings and watchlist. Buy includes the 0.1425% fee. Sale tax: 0.3% stocks, 0.1% ETFs, 0% bond ETFs. Yield only: check financials before buying.",
       wlBud: "Compare with a budget (NT$)", wlBudEnter: "Enter a budget to see how many shares, what it costs and the yearly dividend for each stock.",
       wlBudN: "Shares at each stock's latest close incl. 0.1425% fee (min NT$20); dividend = last 12 months per share × shares. #1 pays the most. Prices refresh once a day when you open this tab.",
       wlRank: "Rank", wlLiq: "Liquidity", wlLiab: "Liability",
@@ -930,7 +991,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       splitEv: "{0} {1}（×{2}）", "面額變更": "面額變更", "分割": "分割", "反分割": "反分割",
       tabWatch: "追蹤清單", tabNews: "新聞", newsEmpty: "在上方查詢台股代號，即可在此查看近期新聞。", newsLoading: "正在載入 {0} 的新聞…", newsFail: "無法載入新聞：{0}", newsNone: "{0} 近 {1} 天沒有新聞。", newsN: "{0} 則 · 近 {1} 天（{2} 至 {3}）", newsHideForum: "隱藏論壇貼文（{0}）", newsMore: "再載入 {0} 天", newsSrc: "新聞來源 FinMind · 連結開啟原網站", newsSrcC: "新聞來源 鉅亨網 · 連結開啟原文", newsNc: "{0} / {1} 則", newsNoneC: "鉅亨網沒有 {0} 的新聞。", newsMoreC: "再載入 30 則", wlExport: "匯出 JSON", wlImport: "匯入 JSON", wlEmpty: "查詢過的股票會自動加入這裡。點選一列即可查看個股資訊。",
       wlCode: "代號", wlName: "名稱", wlPrice: "股價", wlDate: "資料日期", wlCount: "共 {0} 檔 · 點選一列查看個股資訊", wlRemove: "移除 {0}",
-      tabHold: "持股", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張", pfPl: "未實現損益 {0}（市值 − 成本）", pfMixH: "個股 vs ETF vs 債券 ETF（市值）", pfStock: "個股", pfEtf: "股票型 ETF", pfBond: "債券 ETF", pfMixN: "{0} · {1} 檔 · 占股利 {2}", pfMixA: "個股 {0}，股票型 ETF {1}，債券 ETF {2}", simH: "調整試算", rkH: "風險", rkLow: "低", rkMid: "中", rkHigh: "高", rkNa: "尚未檢查", rkStreak: "連續配息 {0} 年", rkCuts: "近 5 年股利降幅超過 25%：{0} 次", rkNoCut: "近 5 年無大幅降息", rkPayout: "盈餘配發率 {0}", rkPayNeg: "虧損（EPS ≤ 0）", rkLiab: "負債比 {0}（產業標準 {1}）", rkLiabN: "負債比 {0}", rkLiq: "流動性 {0}/100", rkVol: "年化波動 {0} · 近一年最大跌幅 {1}", rkEtf: "ETF：本身已分散持有多檔股票", rkLoading: "檢查風險中… {0}/{1}", rkFail: "無法載入 {0} 的風險資料（可能達 FinMind 上限），請稍後再試。", planCapS: "單一個股上限 %", planCapX: "單一產業上限 %", planSkipRed: "排除高風險", planCapStock: "達個股上限", planCapSec: "達產業上限", planOver: "已超過上限：{0}", planSkipped: "已略過（高風險或無空間）：{0}", planH: "分散配置", planN: "分散於前幾檔", planW: "分配方式", planEq: "平均分配", planYld: "依殖利率加權", planLots: "只買整張", planWt: "比重", planAmt: "金額", planLeft: "剩餘 {0}", planYldN: "殖利率 {0}", planTry: "試算此配置", planShort: "分散配置", planNote: "取比較中殖利率最高的幾檔，勾選時排除高風險，並分配資金使任一個股或產業不超過您設定的上限（以交易後整體投資組合計；ETF 本身已分散，不受上限限制）。風險計分：每項黃燈 1 分、紅燈 2 分；4 分以上為高、2–3 分為中。虧損、配發率超過 100% 或負債比遠高於產業標準，直接列為高風險。檢查項目：連續配息年數（個股 ≥10 年綠、<5 年紅）、近 5 年股利降幅超過 25%、盈餘配發率（≤70% 綠）、負債比與產業標準、流動性、近一年價格波動（≤30% 綠、>45% 紅；債券 ETF ≤12% / >20%）。資料來源 FinMind，每週更新。此為試算工具，並非投資建議。", simFromHold: "持股：", simFromWl: "追蹤清單：", simPoolAll: "目前比較全部標的。點選以挑選要比較的標的。", simPoolN: "比較已選的 {0} 檔。", simPoolClear: "比較全部", simIntro: "試算賣出部分持股，看資金轉投入哪裡股利最多。此處不會變更您的持股。", simSell: "賣出", simRm: "移除此筆賣出", simAddSell: "+ 新增賣出", simCash: "另加投入現金", simCashOut: "可再投入資金", simCostN: "已扣手續費 + 證交稅（{0}）", simGain: "已實現損益", simGainN: "賣出所得 − 平均成本", simBefore: "目前每年 {0}", simWhere: "{0} 投入哪裡股利最多", simNoCand: "持股與追蹤清單中沒有近 12 個月有配息的標的可比較。", simBuy: "可買", simAddDiv: "+ 年股利", simPick: "試算", simHeld: "持有", simWatch: "追蹤", simNote: "依現價殖利率排序（近 12 個月現金股利），範圍為持股與追蹤清單。買進含 0.1425% 手續費。證交稅：個股 0.3%、ETF 0.1%、債券 ETF 0%。僅看殖利率，買進前請檢查財務。",
+      tabHold: "持股", bdH: "債券", bdIntro: "新增您直接持有的債券（公債或公司債，台幣或外幣）。配息日由到期日往前推算；每年金額 = 未來 12 個月內應付的利息。", bdName: "債券", bdNamePh: "例：美國公債 2034", bdCur: "幣別", bdFace: "面額", bdCpn: "票面利率 %", bdFq: "配息", bdFq1: "年配", bdFq2: "半年配", bdFq4: "季配", bdFq12: "月配", bdMat: "到期日", bdCost: "買入價（面額 %）", bdAdd: "新增債券", bdBad: "請輸入大於 0 的面額、票面利率，以及今天之後的到期日。", bdAdded: "已新增 {0}。", bdPx: "現價（面額 %）", bdCpnYr: "年利息（台幣）", bdNext: "下次配息", bdYrs: "剩 {0} 年", bdMatured: "已到期", bdYoc: "成本殖利率 {0}", bdFx: "1 {0} = {1} 台幣（臺灣銀行即期買入，{2}）", bdFxNa: "尚無 {0} 匯率，相關債券暫不計入合計。", bdCal: "未來 12 個月每月利息（台幣）", bdNote: "未扣稅與手續費。外幣利息以臺灣銀行即期買入匯率換算（資料來源 FinMind），每日更新一次。現價 % 請填券商報價（面額 %，空白 = 買入價），只影響市值與損益。配息日假設為到期日的週年 / 半週年等同日。", pfAnnualI: "預估每年收入", pfSplit: "股利 {0} · 利息 {1}", pfCountB: "{0} 檔 · {1} 檔債券", pfBondI: "債券", pfShares: "股數", pfAvg: "平均成本", pfAvgPh: "空白 = 現價", pfAdd: "新增 / 加碼", pfFromWl: "從追蹤清單：", pfEmpty: "新增您持有的股票：輸入代號（或從追蹤清單選擇）、股數與平均成本。再次新增已持有的代號會累加股數並重新計算平均成本。", pfAnnual: "預估每年股利", pfMonthly: "≈ 每月 {0}", pfYoc: "成本殖利率", pfYldMkt: "以現價計 {0}", pfCost: "總成本", pfCount: "共 {0} 檔", pfValue: "市值", pfDivYr: "年股利", pfYocS: "成本殖利率", pfTotal: "合計", pfNote: "預估 = 近 12 個月每股現金股利 × 持有股數，未扣稅及 2.11% 二代健保補充保費。股價與股利每日更新一次；盤中顯示即時價。", pfBad: "請輸入台股代號與大於 0 的股數。", pfLoading: "正在查詢 {0}…", pfFail: "無法新增 {0}：{1}", pfAdded: "已新增 {1} {0} 股。", pfMerged: "{1}：目前 {0} 股，平均成本 {2}。", pfDps: "每股 {0}", pfLots: "{0} 張", pfPl: "未實現損益 {0}（市值 − 成本）", pfMixH: "個股 vs ETF vs 債券（市值）", pfStock: "個股", pfEtf: "股票型 ETF", pfBond: "債券 ETF", pfMixN: "{0} · {1} 檔 · 占收入 {2}", pfMixA: "個股 {0}，股票型 ETF {1}，債券 ETF {2}，債券 {3}", simH: "調整試算", rkH: "風險", rkLow: "低", rkMid: "中", rkHigh: "高", rkNa: "尚未檢查", rkStreak: "連續配息 {0} 年", rkCuts: "近 5 年股利降幅超過 25%：{0} 次", rkNoCut: "近 5 年無大幅降息", rkPayout: "盈餘配發率 {0}", rkPayNeg: "虧損（EPS ≤ 0）", rkLiab: "負債比 {0}（產業標準 {1}）", rkLiabN: "負債比 {0}", rkLiq: "流動性 {0}/100", rkVol: "年化波動 {0} · 近一年最大跌幅 {1}", rkEtf: "ETF：本身已分散持有多檔股票", rkLoading: "檢查風險中… {0}/{1}", rkFail: "無法載入 {0} 的風險資料（可能達 FinMind 上限），請稍後再試。", planCapS: "單一個股上限 %", planCapX: "單一產業上限 %", planSkipRed: "排除高風險", planCapStock: "達個股上限", planCapSec: "達產業上限", planOver: "已超過上限：{0}", planSkipped: "已略過（高風險或無空間）：{0}", planH: "分散配置", planN: "分散於前幾檔", planW: "分配方式", planEq: "平均分配", planYld: "依殖利率加權", planLots: "只買整張", planWt: "比重", planAmt: "金額", planLeft: "剩餘 {0}", planYldN: "殖利率 {0}", planTry: "試算此配置", planShort: "分散配置", planNote: "取比較中殖利率最高的幾檔，勾選時排除高風險，並分配資金使任一個股或產業不超過您設定的上限（以交易後整體投資組合計；ETF 本身已分散，不受上限限制）。風險計分：每項黃燈 1 分、紅燈 2 分；4 分以上為高、2–3 分為中。虧損、配發率超過 100% 或負債比遠高於產業標準，直接列為高風險。檢查項目：連續配息年數（個股 ≥10 年綠、<5 年紅）、近 5 年股利降幅超過 25%、盈餘配發率（≤70% 綠）、負債比與產業標準、流動性、近一年價格波動（≤30% 綠、>45% 紅；債券 ETF ≤12% / >20%）。資料來源 FinMind，每週更新。此為試算工具，並非投資建議。", simFromHold: "持股：", simFromWl: "追蹤清單：", simPoolAll: "目前比較全部標的。點選以挑選要比較的標的。", simPoolN: "比較已選的 {0} 檔。", simPoolClear: "比較全部", simIntro: "試算賣出部分持股，看資金轉投入哪裡股利最多。此處不會變更您的持股。", simSell: "賣出", simRm: "移除此筆賣出", simAddSell: "+ 新增賣出", simCash: "另加投入現金", simCashOut: "可再投入資金", simCostN: "已扣手續費 + 證交稅（{0}）", simGain: "已實現損益", simGainN: "賣出所得 − 平均成本", simBefore: "目前每年 {0}", simWhere: "{0} 投入哪裡股利最多", simNoCand: "持股與追蹤清單中沒有近 12 個月有配息的標的可比較。", simBuy: "可買", simAddDiv: "+ 年股利", simPick: "試算", simHeld: "持有", simWatch: "追蹤", simNote: "依現價殖利率排序（近 12 個月現金股利），範圍為持股與追蹤清單。買進含 0.1425% 手續費。證交稅：個股 0.3%、ETF 0.1%、債券 ETF 0%。僅看殖利率，買進前請檢查財務。",
       wlBud: "以相同預算比較（新台幣）", wlBudEnter: "輸入預算，即可看到每檔可買股數、成本與年股利。",
       wlBudN: "以各檔最新收盤價計算，含 0.1425% 手續費（最低 20 元）；年股利 = 近 12 個月每股股利 × 股數。第 1 名領最多。開啟此分頁時，股價每天自動更新一次。",
       wlRank: "排名", wlLiq: "流動性", wlLiab: "負債比",
@@ -1935,14 +1996,81 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           ann: ann != null ? compact(+ann.toFixed(0)) : "–", annT: ann != null ? money(+ann.toFixed(2)) : "", dps: d != null ? t("pfDps", money(d)) : "",
           yoc: d != null && cost > 0 ? pct(d / cost) : "–", yld: d != null && px ? t("pfYldMkt", pct(d / px)) : "" };
       }));
+      // ---- bonds held directly: face value, coupon %, payments a year, maturity -> coupons in the next 12 months, in TWD; localStorage "bonds" ----
+      const BD_CUR = ["TWD", "USD", "EUR", "AUD", "GBP", "JPY", "CNY", "HKD"], BD_FQ = [1, 2, 4, 12];
+      let b0 = []; try { b0 = JSON.parse(store.get("bonds") || "[]").filter(x => x && x.id && BD_FQ.includes(x.fq)); } catch (e) {}
+      const bonds = ref(b0);
+      on(bonds, v => store.set("bonds", JSON.stringify(v)), { deep: true });
+      const bdIn = reactive({ name: "", cur: "USD", face: "", cpn: "", fq: 2, mat: "", cost: "" }), bdMsg = ref(null);
+      const twDay = () => iso(new Date(Date.now() + 8 * 36e5));
+      // same day of month, clamped to the month's last day (a 31st maturity pays on Jun 30)
+      const addMonths = (d, m) => { const [y, mo, da] = d.split("-").map(Number), x = new Date(Date.UTC(y, mo - 1 + m, 1));
+        x.setUTCDate(Math.min(da, new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate())); return iso(x); };
+      // coupon dates after today and within 12 months, counted back from maturity in steps of 12/fq months
+      const bdPays = (b, today) => { const out = [], end = addMonths(today, 12), step = 12 / b.fq;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(b.mat || "") || b.mat <= today) return out;
+        for (let k = 0; k < 2000; k++) { const d = addMonths(b.mat, -k * step); if (d <= today) break; if (d <= end) out.unshift(d); }
+        return out; };
+      // TWD per unit: Bank of Taiwan spot buying rate (what a coupon converts to) via FinMind TaiwanExchangeRate, once a Taipei day; localStorage fxC
+      let fx0 = {}; try { fx0 = JSON.parse(store.get("fxC") || "{}") || {}; } catch (e) {}
+      const fxC = ref(fx0);
+      on(fxC, v => store.set("fxC", JSON.stringify(v)), { deep: true });
+      const fxOf = c => c === "TWD" ? 1 : (fxC.value[c] && fxC.value[c].r) || null;
+      on([tab, () => bonds.value.map(b => b.cur).join()], async () => {
+        if (tab.value !== "holdings") return;
+        const today = twDay(), curs = [...new Set(bonds.value.map(b => b.cur))].filter(c => c !== "TWD" && !(fxC.value[c] && fxC.value[c].at === today));
+        for (const c of curs) {   // one at a time: FinMind's anonymous limit is shared
+          try {
+            const d = await fm("TaiwanExchangeRate", c, iso(new Date(Date.now() - 20 * 864e5)));
+            const last = d.filter(x => +x.spot_buy > 0 || +x.cash_buy > 0).pop();
+            if (last) fxC.value[c] = { r: +last.spot_buy > 0 ? +last.spot_buy : +last.cash_buy, date: last.date, at: today };
+          } catch (e) { /* keep yesterday's rate */ }
+        }
+      }, { immediate: true });
+      function addBond() {
+        const face = parseFloat(bdIn.face), cpn = parseFloat(bdIn.cpn), cost = parseFloat(bdIn.cost), mat = bdIn.mat;
+        if (!(face > 0) || !(cpn >= 0) || !/^\d{4}-\d{2}-\d{2}$/.test(mat) || mat <= twDay()) { bdMsg.value = { key: "bdBad", args: [], bad: true }; return; }
+        const name = String(bdIn.name).trim() || bdIn.cur + " " + cpn + "% " + mat.slice(0, 4);
+        bonds.value.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, cur: bdIn.cur, face, cpn, fq: bdIn.fq, mat, cost: cost > 0 ? cost : null, px: null });
+        bdMsg.value = { key: "bdAdded", args: [name] };
+        Object.assign(bdIn, { name: "", face: "", cpn: "", cost: "" });
+      }
+      const removeBond = id => { bonds.value = bonds.value.filter(b => b.id !== id); bdMsg.value = null; };
+      const bdCalc = computed(() => { const today = twDay();
+        return bonds.value.map((b, i) => {
+          const fx = fxOf(b.cur), face = +b.face || 0, per = face * (+b.cpn || 0) / 100 / b.fq, pays = bdPays(b, today);
+          const cost = +b.cost > 0 ? +b.cost : 100, px = +b.px > 0 ? +b.px : cost;
+          return { b, i, fx, per, pays, yrL: per * pays.length, valL: face * px / 100, costL: face * cost / 100, cost, px };
+        }); });
+      const fmtC = (v, c) => c === "TWD" ? compact(+v.toFixed(0)) : c + " " + num(+v.toFixed(2));
+      const bdRows = computed(() => { const today = twDay();
+        return bdCalc.value.map(({ b, i, fx, per, pays, yrL, valL, costL, cost }) => {
+          const yr = fx ? yrL * fx : null, pl = valL - costL, yrs = b.mat > today ? (Date.parse(b.mat) - Date.parse(today)) / 864e5 / 365.25 : 0;
+          return { ...b, i, fqT: t("bdFq" + b.fq) + " · " + t("bdYoc", pct((+b.cpn || 0) / cost)), pxPh: String(cost),
+            pl: pl ? signed(pl, v => fmtC(v, b.cur)) : "", plC: dir(pl),
+            left: yrs > 0 ? t("bdYrs", yrs.toFixed(1)) : t("bdMatured"),
+            yr: yr != null ? compact(+yr.toFixed(0)) : "–", yrT: yr != null ? money(+yr.toFixed(2)) : "", yrL: b.cur !== "TWD" ? fmtC(yrL, b.cur) : "",
+            next: pays.length ? pays[0] : "–", nextA: pays.length ? fmtC(per, b.cur) : "" };
+        }); });
+      const bdTot = computed(() => { let yr = 0, val = 0, cost = 0;
+        bdCalc.value.forEach(r => { if (r.fx) { yr += r.yrL * r.fx; val += r.valL * r.fx; cost += r.costL * r.fx; } });
+        return { yrV: yr, valV: val, costV: cost, yr: compact(+yr.toFixed(0)), yrT: money(+yr.toFixed(2)) }; });
+      const bdFx = computed(() => [...new Set(bonds.value.map(b => b.cur))].filter(c => c !== "TWD").map(c => ({ c, r: fxOf(c) ? num(fxOf(c)) : null, date: (fxC.value[c] || {}).date })));
+      // coupons per calendar month for the next 12 months (TWD)
+      const bdCal = computed(() => { const today = twDay(), mo = new Intl.DateTimeFormat(lang.value === "zh" ? "zh-TW" : "en", { month: lang.value === "zh" ? "numeric" : "short", timeZone: "UTC" });
+        const ms = Array.from({ length: 12 }, (_, k) => { const d = addMonths(today.slice(0, 8) + "01", k); return { k: d.slice(0, 7), m: mo.format(new Date(d)), s: 0 }; });
+        bdCalc.value.forEach(r => { if (r.fx) r.pays.forEach(d => { const m = ms.find(x => x.k === d.slice(0, 7)); if (m) m.s += r.per * r.fx; }); });
+        const top = Math.max(...ms.map(m => m.s));
+        return ms.map(m => ({ ...m, h: top > 0 ? +(m.s / top * 100).toFixed(1) : 0, v: m.s > 0 ? compact(+m.s.toFixed(0)) : "", t: money(+m.s.toFixed(0)) })); });
       // stocks vs ETFs by market value (cost when no price yet); TW ETF codes start with 00 (0050, 00878, 00937B)
       // bond ETFs: TW codes ending in B (00937B, 00679B)
-      const pfMixK = ["stock", "etf", "bond"];
+      const pfMixK = ["stock", "etf", "bond", "bondI"];
       const pfMix = computed(() => {
-        const o = { stock: { v: 0, d: 0, n: 0 }, etf: { v: 0, d: 0, n: 0 }, bond: { v: 0, d: 0, n: 0 } };
+        const o = { stock: { v: 0, d: 0, n: 0 }, etf: { v: 0, d: 0, n: 0 }, bond: { v: 0, d: 0, n: 0 }, bondI: { v: 0, d: 0, n: bonds.value.length } };
         hold.value.forEach(h => { const sh = +h.sh || 0, g = o[/^00.*B$/.test(h.code) ? "bond" : /^00/.test(h.code) ? "etf" : "stock"]; g.n++;
           g.v += sh * (h.close > 0 ? h.close : +h.cost || 0); g.d += h.div != null ? sh * h.div : 0; });
-        const V = o.stock.v + o.etf.v + o.bond.v, D = o.stock.d + o.etf.d + o.bond.d;
+        o.bondI.v = bdTot.value.valV; o.bondI.d = bdTot.value.yrV;   // bonds held directly: d = coupons
+        const V = o.stock.v + o.etf.v + o.bond.v + o.bondI.v, D = o.stock.d + o.etf.d + o.bond.d + o.bondI.d;
         if (!(V > 0)) return null;
         let off = 0;
         for (const k of pfMixK) { const g = o[k]; g.f = +(g.v / V * 100).toFixed(3); g.o = off; off += g.f; g.p = pct(g.v / V); g.val = compact(+g.v.toFixed(0)); g.dp = D > 0 ? pct(g.d / D) : "–"; }
@@ -2100,8 +2228,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       const pfTot = computed(() => {
         let ann = 0, cost = 0, val = 0, valC = 0, costV = 0;
         hold.value.forEach(h => { const sh = +h.sh || 0; ann += h.div != null ? sh * h.div : 0; cost += sh * (+h.cost || 0); if (h.close > 0) { val += sh * h.close; if (+h.cost > 0) { valC += sh * h.close; costV += sh * h.cost; } } });
+        const dv = ann, bt = bdTot.value; ann += bt.yrV; cost += bt.costV; val += bt.valV; valC += bt.valV; costV += bt.costV;
         const pl = valC - costV;   // gain/loss only over rows that have a cost; a blank cost would count its whole value as gain
-        return { ann: compact(+ann.toFixed(0)), annT: money(+ann.toFixed(2)), mon: num(Math.round(ann / 12)),
+        return { div: compact(+dv.toFixed(0)), cpn: bt.yr, ann: compact(+ann.toFixed(0)), annT: money(+ann.toFixed(2)), mon: num(Math.round(ann / 12)),
           cost: compact(+cost.toFixed(0)), costT: money(+cost.toFixed(2)), val: compact(+val.toFixed(0)), valT: money(+val.toFixed(2)),
           pl: signed(pl, compact) + (costV > 0 ? " (" + signed(pl / costV * 100, x => x.toFixed(2)) + "%)" : ""), plC: dir(pl),
           yoc: cost > 0 ? pct(ann / cost) : "–", yld: val > 0 ? pct(ann / val) : "–" };
@@ -2145,6 +2274,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
         watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr,
         news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS,
+        bonds, bdIn, bdMsg, BD_CUR, BD_FQ, addBond, removeBond, bdRows, bdTot, bdFx, bdCal,
         hold, pfIn, pfMsg, pfBusy, pfFromWl, pickHold, removeHold, addHold, pfRows, pfTot, pfMix, pfMixK, sim, simRes, num, simPool, toggleCand, rkMsg, rkOpen
       };
     }
