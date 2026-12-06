@@ -555,10 +555,11 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
             <span class="step"><button type="button" :aria-label="t('tsY0') + ' −'" :disabled="ts.y0 <= 1" @click="ts.y0 = +(ts.y0 - 0.25).toFixed(2)">−</button><span>{{ ts.y0.toFixed(2) }}%</span><button type="button" :aria-label="t('tsY0') + ' +'" @click="ts.y0 = +(ts.y0 + 0.25).toFixed(2)">+</button></span></div>
           <div class="y"><span class="lbl">{{ t('trYs') }}</span>
             <span class="step"><button type="button" :aria-label="t('trYs') + ' −'" :disabled="ts.ys <= 0.25" @click="ts.ys = +(ts.ys - 0.25).toFixed(2)">−</button><span>{{ ts.ys.toFixed(2) }}%</span><button type="button" :aria-label="t('trYs') + ' +'" @click="ts.ys = +(ts.ys + 0.25).toFixed(2)">+</button></span></div>
-          <label for="tsS"><span>{{ t('trHoldS') }}</span><input id="tsS" type="number" inputmode="decimal" min="0" step="1000" placeholder="15000" v-model="ts.s"></label>
-          <label for="tsA"><span>{{ t('trHoldA') }}</span><input id="tsA" type="number" inputmode="decimal" min="0" step="any" placeholder="0" v-model="ts.a"></label>
+          <label for="tsS"><span>{{ t('trHoldS') }}</span><input id="tsS" type="number" inputmode="decimal" min="0" step="1000" :placeholder="held ? String(held.sh) : '15000'" v-model="ts.s"></label>
+          <label for="tsA"><span>{{ t('trHoldA') }}</span><input id="tsA" type="number" inputmode="decimal" min="0" step="any" :placeholder="held ? String(held.cost) : '0'" v-model="ts.a"></label>
           <label class="ts-auto"><input type="checkbox" v-model="ts.auto"> <span>{{ t('tsAuto') }}</span></label>
         </div>
+        <p class="hint" v-if="held && !ts.s">{{ t('fromHold', held.sh, money(+held.cost)) }}</p>
         <p class="hint" v-if="tsp && tsp.msg">{{ tsp.msg }}</p>
         <template v-else-if="tsp">
           <p class="ts-flag" :class="{ on: tsp.shift }" v-if="tsp.flag">{{ tsp.shift ? '⚠ ' + t('tsShifted') : t('tsFlagOff') }}</p>
@@ -620,9 +621,10 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           </template>
           <label for="trB"><span>{{ t('trBud') }}</span><input id="trB" type="number" inputmode="decimal" min="0" step="any" :placeholder="bud.B ? String(bud.B) : '300000'" v-model="tr.b"></label>
           <label for="trT"><span>{{ t('trTgt') }}</span><input id="trT" type="number" inputmode="decimal" min="0" step="1" :placeholder="t('trTgtPh')" v-model="tr.t"></label>
-          <label for="trS"><span>{{ t('trHoldS') }}</span><input id="trS" type="number" inputmode="decimal" min="0" step="any" placeholder="0" v-model="tr.s"></label>
-          <label for="trA"><span>{{ t('trHoldA') }}</span><input id="trA" type="number" inputmode="decimal" min="0" step="any" placeholder="0" v-model="tr.a"></label>
+          <label for="trS"><span>{{ t('trHoldS') }}</span><input id="trS" type="number" inputmode="decimal" min="0" step="any" :placeholder="held ? String(held.sh) : '0'" v-model="tr.s"></label>
+          <label for="trA"><span>{{ t('trHoldA') }}</span><input id="trA" type="number" inputmode="decimal" min="0" step="any" :placeholder="held ? String(held.cost) : '0'" v-model="tr.a"></label>
         </div>
+        <p class="hint" v-if="held && !tr.s">{{ t('fromHold', held.sh, money(+held.cost)) }}</p>
         <p class="hint" v-if="tp.msg" id="trMsg">{{ tp.msg }}</p>
         <template v-else>
           <div class="ladder" aria-hidden="true">
@@ -1238,7 +1240,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlSaved: "Saved {0}.", wlSaveFail: "Export failed: {0}",
       rcMvOn: "Things look different this time: observe before selling.", rcMvOnN: "Trading is unusually heavy or the price moved unusually fast, so the market may be pricing in news the earnings don't show yet. Backtest: selling right away in these cases lost ~5% vs holding (median), and 1 in 3 missed a big run; waiting ~6 months (or until volume cools) avoided about a quarter of those misses.", rcMvOff: "Normal move.", rcMvOffN: "Volume and speed look ordinary for this stock.",
       rcMvV: "Volume (20 days vs past year): {0} · flag at 2×", rcMvP: "Price, last 3 months: {0} · flag at +30%",
-      tsH: "Tranche sell plan", tsIntro: "Sell in steps as the yield falls instead of all at once. Backtest: 1-point steps (4 / 3 / 2%) missed far fewer big runs than selling out at 4%, and starting 0.5 lower when the unusual-move flag is on did best.",
+      fromHold: "Using your Holdings: {0} shares at avg {1}. Type to override.", tsH: "Tranche sell plan", tsIntro: "Sell in steps as the yield falls instead of all at once. Backtest: 1-point steps (4 / 3 / 2%) missed far fewer big runs than selling out at 4%, and starting 0.5 lower when the unusual-move flag is on did best.",
       tsY0: "First sell yield", tsAuto: "Start 0.5% lower when the unusual-move flag is on", tsShifted: "Unusual move: levels start 0.5% lower so you keep more shares while you observe.", tsFlagOff: "Unusual move, but the auto-shift is off.",
       tsNeedDiv: "Sell levels need a dividend from the last 12 months.", tsNeedSh: "Enter the shares you hold (whole lots) to plan the sells.", tsLots: " lots",
       tsTrig: "Sell at (yield · vs now)", tsSh: "Lots", tsNet: "Net proceeds", tsGain: "Gain vs avg", tsHit: "Sell now", tsWait: "Waiting",
@@ -1388,7 +1390,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlSaved: "已儲存 {0}。", wlSaveFail: "匯出失敗：{0}",
       rcMvOn: "這次有點不一樣：先觀察，別急著賣光。", rcMvOnN: "成交量異常放大或股價漲得異常快，市場可能在反映財報還沒看到的消息。回測：這類情況立刻賣出，3 年後中位數比續抱少約 5%，且約 1/3 錯過大漲；先觀察約 6 個月（或等量能退燒）可避開約四分之一的大幅錯失。", rcMvOff: "正常漲勢。", rcMvOffN: "以這檔股票來說，量能與漲速都屬正常。",
       rcMvV: "成交量（近 20 日 vs 過去一年）：{0} · 2 倍以上警示", rcMvP: "近 3 個月股價：{0} · +30% 以上警示",
-      tsH: "分批賣出計畫", tsIntro: "隨殖利率下降分批賣出，而不是一次賣光。回測：每段相差 1 個百分點（4 / 3 / 2%）比在 4% 一次賣光少錯過很多大漲；異常量價警示出現時從低 0.5% 開始表現最好。",
+      fromHold: "使用持股資料：{0} 股，均價 {1}。輸入數字可覆蓋。", tsH: "分批賣出計畫", tsIntro: "隨殖利率下降分批賣出，而不是一次賣光。回測：每段相差 1 個百分點（4 / 3 / 2%）比在 4% 一次賣光少錯過很多大漲；異常量價警示出現時從低 0.5% 開始表現最好。",
       tsY0: "第一段賣出殖利率", tsAuto: "出現異常量價警示時，各段自動下調 0.5%", tsShifted: "異常量價：各段賣出殖利率下調 0.5%，觀察期間保留更多持股。", tsFlagOff: "出現異常量價，但自動下調已關閉。",
       tsNeedDiv: "賣出價位需要近 12 個月的配息。", tsNeedSh: "輸入持有股數（整張）以規劃賣出。", tsLots: " 張",
       tsTrig: "賣出價（殖利率 · 距現價）", tsSh: "張數", tsNet: "淨入帳", tsGain: "相對均價損益", tsHit: "可賣", tsWait: "等待中",
@@ -1910,7 +1912,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         if (!dm.value) return { msg: "" };
         // budget: the plan's own field, else the Budget above; target = total shares you want to end up with
         const price = R.value.close, d = dm.value.d > 0 ? dm.value.d : 0, B = parseFloat(tr.b) > 0 ? parseFloat(tr.b) : (bud.value.B || 0);
-        const s0 = Math.max(0, parseFloat(tr.s) || 0), a0 = Math.max(0, parseFloat(tr.a) || 0);
+        const H = held.value, s0 = Math.max(0, parseFloat(tr.s) || (H ? +H.sh : 0) || 0), a0 = Math.max(0, parseFloat(tr.a) || (H ? +H.cost : 0) || 0);
         const T = Math.floor(parseFloat(tr.t) || 0), byShares = T > 0;
         if (!byShares && !(B > 0)) return { msg: t("trNeedBud") };
         if (tr.mode === "yield" && !d) return { msg: t("trNeedDiv") };
@@ -2261,20 +2263,23 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         o.kind = "ok";
         return o;
       });
+      // the looked-up stock in the Holdings tab, if held: fills the plans' "shares you hold" / "avg price" when left empty
+      const held = computed(() => { const r = R.value; return r ? hold.value.find(h => h.code === r.code) || null : null; });
       // ---- tranche SELL plan (2026-12): sell whole lots in N steps as the yield falls; backtest (55 TW dividend stocks,
       // 260 rally sells, dividends counted): 1-point yield steps (4/3/2%) beat tight steps, and starting 0.5 lower when
       // the unusual-move flag is on (3.5/2.5/1.5%) cut big misses (>30% behind holding) from 31% (all-out at 4%) to 17%.
       const tsSaved = (() => { try { return JSON.parse(store.get("trSell") || "{}"); } catch (e) { return {}; } })();
       const ts = reactive(Object.assign({ n: 3, y0: 4, ys: 1, auto: true, s: "", a: "" }, tsSaved));
       on(() => ({ ...ts }), v => store.set("trSell", JSON.stringify(v)), { deep: true });
+      on(() => R.value && R.value.code, (c, c0) => { if (c0 && c !== c0) { ts.s = ""; ts.a = ""; } });
       const tsp = computed(() => {
         const r = R.value, o = rc.value;
         if (!r) return null;
         const d = r.div, flag = !!(o && o.unusual), shift = ts.auto && flag ? 0.5 : 0;
         if (!(d > 0)) return { msg: t("tsNeedDiv") };
-        const S = Math.floor((parseFloat(ts.s) || 0) / LOT) * LOT;
+        const H = held.value, S = Math.floor((parseFloat(ts.s) || (H ? +H.sh : 0) || 0) / LOT) * LOT;
         if (!(S > 0)) return { msg: t("tsNeedSh") };
-        const n = ts.n, lots = S / LOT, base = Math.floor(lots / n), extra = lots - base * n, A = parseFloat(ts.a) || 0;
+        const n = ts.n, lots = S / LOT, base = Math.floor(lots / n), extra = lots - base * n, A = parseFloat(ts.a) || (H ? +H.cost : 0) || 0;
         let left = S, cash = 0, gain = 0, hitN = 0;
         const rows = [];
         for (let i = 0; i < n; i++) {
@@ -3016,7 +3021,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         etf, etfo, isEtf, etfSort, openCode,
         q, loading, tick, tickParts, go,
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
-        watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr, rc, rcHover, rcTip, rcMove, RC_LO, RC_HI, ts, tsp, compact,
+        watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr, rc, rcHover, rcTip, rcMove, RC_LO, RC_HI, ts, tsp, compact, held,
         news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS,
         bonds, bdIn, bdMsg, BD_CUR, BD_FQ, addBond, removeBond, bdRows, bdTot, bdFx, bdCal,
         ovPool, ovCodes, toggleOv, ovRes, ovPair,
