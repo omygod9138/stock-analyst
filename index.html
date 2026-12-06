@@ -432,6 +432,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .rc-sig { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
 .rc-sig .y { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .rc-sig .v { font-family: var(--f-mono); font-size: 1.15rem; } .rc-on { margin-left: 6px; font-size: .75rem; color: var(--muted); font-family: var(--f-body); }
+.rc-mv { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--line); color: var(--muted); }
+.rc-mv.on { border: 1px solid var(--up); color: var(--fg); background: color-mix(in srgb, var(--up) 7%, transparent); }
+.rc-mv p { margin: 0; } .rc-mv-k { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px !important; font-size: .85rem; font-family: var(--f-mono); }
 .rc-v { margin: 12px 0 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
 .rc-v.rc-lg { border-color: var(--down); } .rc-v.rc-ly { border-color: var(--mark-buy); }
 .rc-chart { margin: 12px 0 0; } .rc-chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
@@ -517,6 +520,10 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           <div class="rc-sig">
             <div class="y" v-for="x in rc.sig" :key="x.k"><span class="lbl"><span class="light" :class="x.l" aria-hidden="true"></span>{{ t(x.k) }}</span><span class="v">{{ x.vs }}<small class="rc-on">{{ x.v == null ? '' : x.on ? t('rcOn') : t('rcOff') }}</small></span><span class="note">{{ x.n }}</span></div>
             <div class="y"><span class="lbl"><span class="light lx" aria-hidden="true"></span>{{ t('rcPay') }}</span><span class="v">{{ rc.payS }}</span><span class="note">{{ rc.payN }}</span></div>
+          </div>
+          <div class="rc-mv" :class="{ on: rc.unusual }" role="status">
+            <p><b>{{ rc.unusual ? '⚠ ' + t('rcMvOn') : t('rcMvOff') }}</b> {{ t(rc.unusual ? 'rcMvOnN' : 'rcMvOffN') }}</p>
+            <p class="rc-mv-k"><span :class="{ hot: rc.mvVon }">{{ t('rcMvV', rc.mvV) }}</span><span :class="{ hot: rc.mvPon }">{{ t('rcMvP', rc.mvP) }}</span></p>
           </div>
           <p class="rc-v" :class="'rc-' + rc.vl"><span class="light" :class="rc.vl" aria-hidden="true"></span><b>{{ t('rcScore', rc.score) }}</b> {{ t(rc.v) }}</p>
         </template>
@@ -1187,6 +1194,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlLiqT: "Liquidity score {0}/100, {1} · balance sheet {2}", wlNoStd: "No sector standard · balance sheet {0}", wlSortBest: "Sort best first", wlSortList: "Back to list order", wlYoc: "{0} on cost",
       wlImported: "Imported {0} new, {1} already in the list.", wlBadFile: "Couldn't read that file: {0}", wlNoStocks: "no TW stock codes found",
       wlSaved: "Saved {0}.", wlSaveFail: "Export failed: {0}",
+      rcMvOn: "Things look different this time: observe before selling.", rcMvOnN: "Trading is unusually heavy or the price moved unusually fast, so the market may be pricing in news the earnings don't show yet. Backtest: selling right away in these cases lost ~5% vs holding (median), and 1 in 3 missed a big run; waiting ~6 months (or until volume cools) avoided about a quarter of those misses.", rcMvOff: "Normal move.", rcMvOffN: "Volume and speed look ordinary for this stock.",
+      rcMvV: "Volume (20 days vs past year): {0} · flag at 2×", rcMvP: "Price, last 3 months: {0} · flag at +30%",
       rcH: "Rally check: cyclical or real growth?", rcIntro: "Your band: buy at {0}–{1}% yield, sell under {0}%. Before selling, check whether the business is growing: if revenue, operating profit and dividend are all growing, the band itself is moving up.",
       rcNow: "Yield now", rcZoneHi: "Under {0}%: above your sell line", rcZoneIn: "Inside your {0}–{1}% band", rcZoneLo: "Over {1}%: below your band (cheap)", rcZoneNone: "No dividend in the last 12 months",
       rcSellAt: "Price at {0}% yield", rcBuyAt: "{0}% yield at {1}",
@@ -1329,6 +1338,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlLiqT: "流動性分數 {0}／100，{1} · 財報 {2}", wlNoStd: "尚無產業標準 · 財報 {0}", wlSortBest: "依最佳排序", wlSortList: "恢復清單順序", wlYoc: "成本殖利率 {0}",
       wlImported: "已匯入 {0} 檔新股票，{1} 檔已在清單中。", wlBadFile: "無法讀取這個檔案：{0}", wlNoStocks: "找不到台股代號",
       wlSaved: "已儲存 {0}。", wlSaveFail: "匯出失敗：{0}",
+      rcMvOn: "這次有點不一樣：先觀察，別急著賣光。", rcMvOnN: "成交量異常放大或股價漲得異常快，市場可能在反映財報還沒看到的消息。回測：這類情況立刻賣出，3 年後中位數比續抱少約 5%，且約 1/3 錯過大漲；先觀察約 6 個月（或等量能退燒）可避開約四分之一的大幅錯失。", rcMvOff: "正常漲勢。", rcMvOffN: "以這檔股票來說，量能與漲速都屬正常。",
+      rcMvV: "成交量（近 20 日 vs 過去一年）：{0} · 2 倍以上警示", rcMvP: "近 3 個月股價：{0} · +30% 以上警示",
       rcH: "漲勢檢查：景氣循環還是真成長？", rcIntro: "你的區間：殖利率 {0}–{1}% 買進，低於 {0}% 賣出。賣之前先看公司是否在成長：營收、營業利益、股利都在成長，代表整個區間本身在往上移。",
       rcNow: "目前殖利率", rcZoneHi: "低於 {0}%：已超過賣出線", rcZoneIn: "在 {0}–{1}% 區間內", rcZoneLo: "高於 {1}%：低於區間（便宜）", rcZoneNone: "近 12 個月沒有配息",
       rcSellAt: "殖利率 {0}% 的價格", rcBuyAt: "殖利率 {0}% 價格 {1}",
@@ -1502,13 +1513,17 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     // weekly closes for the last ~10 years (Rally check band chart)
     const from10 = iso(new Date(Date.now() - 3653 * 864e5));
     const hist = days.filter((x, i) => x.date >= from10 && (i % 5 === 0 || i === days.length - 1)).map(x => ({ d: x.date, c: x.close }));
+    // "unusual move" (Rally check): 20-day avg volume vs the year before it, and price change over ~3 months (63 trading days)
+    const n = days.length, avgV = a => a.reduce((s, x) => s + (x.Trading_Volume || 0), 0) / (a.length || 1);
+    const v250 = n > 290 ? avgV(days.slice(n - 270, n - 20)) : 0;
+    const move = { v: v250 > 0 ? avgV(days.slice(n - 20)) / v250 : null, p3: n > 64 ? days[n - 1].close / days[n - 64].close - 1 : null, p3from: n > 64 ? days[n - 64].date : "" };
     let hi = days[0], lo = days[0];
     days.forEach(x => { if (x.max > hi.max) hi = x; if (x.min > 0 && x.min < lo.min) lo = x; });
     return {
       code, name: info[0] && info[0].stock_name, type: info[0] && info[0].type, industry: info[0] && info[0].industry_category,
       inds: [...new Set(info.map(x => x.industry_category).filter(Boolean))],
       close: last.close, date: last.date, prev: days.length > 1 ? days[days.length - 2].close : last.close, since: days[0].date,
-      div: ttm.reduce((a, b) => a + b.cash, 0), n: ttm.length, pays, hist, hi, lo, per: per[per.length - 1], avgClose: avgCloseByYear(days), pars
+      div: ttm.reduce((a, b) => a + b.cash, 0), n: ttm.length, pays, hist, move, hi, lo, per: per[per.length - 1], avgClose: avgCloseByYear(days), pars
     };
   }
 
@@ -2149,6 +2164,12 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           o.pts = pts.map((p, i) => ({ ...p, x: X(i), y: Y(p.c) }));
           o.lblHi = pts[pts.length - 1].hi ? Y(pts[pts.length - 1].hi) : null; o.lblLo = pts[pts.length - 1].lo ? Y(pts[pts.length - 1].lo) : null;
         }
+        // unusual move: backtest (103 rally sells) — with volume >=2x or price +30% in 3 mo, selling right away lost
+        // (median −5% vs hold, 31% lost >30%); waiting 6 months cut the >30% losses to 23% and the median to 0%.
+        const mv = r.move || {};
+        o.mvV = mv.v != null ? mv.v.toFixed(1) + "×" : "–"; o.mvP = mv.p3 != null ? signed(mv.p3 * 100, x => x.toFixed(0)) + "%" : "–";
+        o.mvVon = mv.v != null && mv.v >= 2; o.mvPon = mv.p3 != null && mv.p3 >= 0.30;
+        o.unusual = o.mvVon || o.mvPon;
         // growth signals need the earnings + revenue data (loaded with the Financials data)
         if (!f || f.code !== r.code || f.kind === "loading") { o.kind = "loading"; return o; }
         if (f.kind === "fail") { o.kind = "fail"; o.msg = f.msg; return o; }
