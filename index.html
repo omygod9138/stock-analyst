@@ -435,7 +435,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .rc-mv { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--line); color: var(--muted); }
 .rc-mv.on { border: 1px solid var(--up); color: var(--fg); background: color-mix(in srgb, var(--up) 7%, transparent); }
 .rc-mv p { margin: 0; } .rc-mv-k { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px !important; font-size: .85rem; font-family: var(--f-mono); }
-.tr-in label.ts-auto { grid-column: 1 / -1; display: flex; justify-content: flex-start; align-items: center; gap: 6px; flex-direction: row !important; font-size: .85rem; }
+.tr-in label.dip { margin-top: 14px; } .dip h3 { margin: 0 0 4px; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.dip { margin-top: 14px; } .dip h3 { margin: 0 0 4px; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ts-auto { grid-column: 1 / -1; display: flex; justify-content: flex-start; align-items: center; gap: 6px; flex-direction: row !important; font-size: .85rem; }
 .tr-in label.ts-auto input { width: auto; flex: none; margin: 0; }
 .ts-flag { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--line); font-size: .9rem; color: var(--muted); }
 .ts-flag.on { border: 1px solid var(--up); color: var(--fg); background: color-mix(in srgb, var(--up) 7%, transparent); }
@@ -530,6 +532,14 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
             <p class="rc-mv-k"><span :class="{ hot: rc.mvVon }">{{ t('rcMvV', rc.mvV) }}</span><span :class="{ hot: rc.mvPon }">{{ t('rcMvP', rc.mvP) }}</span></p>
           </div>
           <p class="rc-v" :class="'rc-' + rc.vl"><span class="light" :class="rc.vl" aria-hidden="true"></span><b>{{ t('rcScore', rc.score) }}</b> {{ t(rc.v) }}</p>
+          <div class="dip" v-if="rc.showDip">
+            <h3>{{ t('dipH') }}</h3>
+            <div class="rc-sig">
+              <div class="y" v-for="x in rc.dip" :key="x.k"><span class="lbl"><span class="light" :class="x.l" aria-hidden="true"></span>{{ t(x.k) }}</span><span class="v">{{ x.vs }}<small class="rc-on">{{ x.on ? t('dipWeak') : t('dipOk') }}</small></span><span class="note">{{ x.n }}</span></div>
+              <div class="y"><span class="lbl">{{ t('prDiv') }}</span><span class="v">{{ pr.v }}</span><span class="note">{{ t('dipPredN', money(+R.div.toFixed(2))) }}</span></div>
+            </div>
+            <p class="rc-mv" :class="{ on: rc.dipOn }"><b>{{ rc.dipOn ? '⚠ ' + t('dipOn', rc.dipN) : t('dipOff') }}</b> {{ rc.dipOn ? t('dipOnN') : '' }}</p>
+          </div>
         </template>
         <figure class="rc-chart" v-if="rc.pts">
           <svg viewBox="0 0 600 220" role="img" :aria-label="t('rcChartA', RC_LO, RC_HI)" @pointermove="rcMove" @pointerleave="rcHover = null">
@@ -624,6 +634,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           <label for="trS"><span>{{ t('trHoldS') }}</span><input id="trS" type="number" inputmode="decimal" min="0" step="any" :placeholder="held ? String(held.sh) : '0'" v-model="tr.s"></label>
           <label for="trA"><span>{{ t('trHoldA') }}</span><input id="trA" type="number" inputmode="decimal" min="0" step="any" :placeholder="held ? String(held.cost) : '0'" v-model="tr.a"></label>
         </div>
+        <p class="ts-flag on" v-if="tp.dipD">⚠ {{ t('dipTr', tp.dipD, tp.dipD0) }}</p>
         <p class="hint" v-if="held && !tr.s">{{ t('fromHold', held.sh, money(+held.cost)) }}</p>
         <p class="hint" v-if="tp.msg" id="trMsg">{{ tp.msg }}</p>
         <template v-else>
@@ -1240,6 +1251,11 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlSaved: "Saved {0}.", wlSaveFail: "Export failed: {0}",
       rcMvOn: "Things look different this time: observe before selling.", rcMvOnN: "Trading is unusually heavy or the price moved unusually fast, so the market may be pricing in news the earnings don't show yet. Backtest: selling right away in these cases lost ~5% vs holding (median), and 1 in 3 missed a big run; waiting ~6 months (or until volume cools) avoided about a quarter of those misses.", rcMvOff: "Normal move.", rcMvOffN: "Volume and speed look ordinary for this stock.",
       rcMvV: "Volume (20 days vs past year): {0} · flag at 2×", rcMvP: "Price, last 3 months: {0} · flag at +30%",
+      dipH: "Dip check: cheap or a value trap?", dipRev: "Revenue, last 12 mo YoY", dipRevN: "Weak under −10%", dipOp: "Operating profit, last 4 qtrs YoY", dipEps: "EPS, last 4 qtrs YoY", dipOpN: "Weak under −20%",
+      dipPay: "Payout (dividend ÷ last 4 qtrs EPS)", dipPayN: "Weak over 100%: paying more than it earns", dipLoss: "Last 4 quarters are a loss", dipLossS: "loss", dipWeak: "weak", dipOk: "ok",
+      dipPredN: "Last 4 qtrs EPS × usual payout; last 12 months paid {0}", dipOn: "{0} of 3 weakness signals: the dividend may be cut.", dipOff: "No weakness signals: the yield looks real.",
+      dipOnN: "Backtest (68 buys at 6%+ after a 15%+ fall): about half saw the dividend cut 15%+ within ~14 months, and 80% when payout was over 100%. Prices mostly recovered, but only surviving stocks were tested. Judge the yield on the predicted dividend, not the last 12 months.",
+      dipTr: "Dip check is on: yield triggers use the predicted dividend {0} instead of last 12 months' {1}.",
       fromHold: "Using your Holdings: {0} shares at avg {1}. Type to override.", tsH: "Tranche sell plan", tsIntro: "Sell in steps as the yield falls instead of all at once. Backtest: 1-point steps (4 / 3 / 2%) missed far fewer big runs than selling out at 4%, and starting 0.5 lower when the unusual-move flag is on did best.",
       tsY0: "First sell yield", tsAuto: "Start 0.5% lower when the unusual-move flag is on", tsShifted: "Unusual move: levels start 0.5% lower so you keep more shares while you observe.", tsFlagOff: "Unusual move, but the auto-shift is off.",
       tsNeedDiv: "Sell levels need a dividend from the last 12 months.", tsNeedSh: "Enter the shares you hold (whole lots) to plan the sells.", tsLots: " lots",
@@ -1390,6 +1406,11 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlSaved: "已儲存 {0}。", wlSaveFail: "匯出失敗：{0}",
       rcMvOn: "這次有點不一樣：先觀察，別急著賣光。", rcMvOnN: "成交量異常放大或股價漲得異常快，市場可能在反映財報還沒看到的消息。回測：這類情況立刻賣出，3 年後中位數比續抱少約 5%，且約 1/3 錯過大漲；先觀察約 6 個月（或等量能退燒）可避開約四分之一的大幅錯失。", rcMvOff: "正常漲勢。", rcMvOffN: "以這檔股票來說，量能與漲速都屬正常。",
       rcMvV: "成交量（近 20 日 vs 過去一年）：{0} · 2 倍以上警示", rcMvP: "近 3 個月股價：{0} · +30% 以上警示",
+      dipH: "跌勢檢查：便宜還是價值陷阱？", dipRev: "近 12 個月營收年增", dipRevN: "低於 −10% 為轉弱", dipOp: "近 4 季營業利益年增", dipEps: "近 4 季 EPS 年增", dipOpN: "低於 −20% 為轉弱",
+      dipPay: "配發率（股利 ÷ 近 4 季 EPS）", dipPayN: "超過 100% 為轉弱：配得比賺得多", dipLoss: "近 4 季虧損", dipLossS: "虧損", dipWeak: "轉弱", dipOk: "正常",
+      dipPredN: "近 4 季 EPS × 慣常配發率；近 12 個月實配 {0}", dipOn: "3 個轉弱訊號亮 {0} 個：股利可能被砍。", dipOff: "沒有轉弱訊號：殖利率看起來是真的。",
+      dipOnN: "回測（68 次跌 15% 以上、殖利率升破 6% 時買進）：約一半在 14 個月內股利被砍 15% 以上，配發率超過 100% 時達 80%。股價多半有回升，但只測了存活下來的股票。請用預估股利判斷殖利率，而不是近 12 個月。",
+      dipTr: "跌勢檢查亮燈：殖利率觸發價改用預估股利 {0}，而非近 12 個月的 {1}。",
       fromHold: "使用持股資料：{0} 股，均價 {1}。輸入數字可覆蓋。", tsH: "分批賣出計畫", tsIntro: "隨殖利率下降分批賣出，而不是一次賣光。回測：每段相差 1 個百分點（4 / 3 / 2%）比在 4% 一次賣光少錯過很多大漲；異常量價警示出現時從低 0.5% 開始表現最好。",
       tsY0: "第一段賣出殖利率", tsAuto: "出現異常量價警示時，各段自動下調 0.5%", tsShifted: "異常量價：各段賣出殖利率下調 0.5%，觀察期間保留更多持股。", tsFlagOff: "出現異常量價，但自動下調已關閉。",
       tsNeedDiv: "賣出價位需要近 12 個月的配息。", tsNeedSh: "輸入持有股數（整張）以規劃賣出。", tsLots: " 張",
@@ -1911,7 +1932,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       const tp = computed(() => {
         if (!dm.value) return { msg: "" };
         // budget: the plan's own field, else the Budget above; target = total shares you want to end up with
-        const price = R.value.close, d = dm.value.d > 0 ? dm.value.d : 0, B = parseFloat(tr.b) > 0 ? parseFloat(tr.b) : (bud.value.B || 0);
+        const d0 = dm.value.d > 0 ? dm.value.d : 0, o = rc.value, pd = pr.value && pr.value.dps;
+        const dipD = !!(o && o.dipOn && pd > 0 && pd < d0), d = dipD ? pd : d0;
+        const price = R.value.close, B = parseFloat(tr.b) > 0 ? parseFloat(tr.b) : (bud.value.B || 0);
         const H = held.value, s0 = Math.max(0, parseFloat(tr.s) || (H ? +H.sh : 0) || 0), a0 = Math.max(0, parseFloat(tr.a) || (H ? +H.cost : 0) || 0);
         const T = Math.floor(parseFloat(tr.t) || 0), byShares = T > 0;
         if (!byShares && !(B > 0)) return { msg: t("trNeedBud") };
@@ -1960,6 +1983,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         rows.forEach(r => { r.at = at(r.P); });
         const avg = S > 0 ? C / S : 0;
         return {
+          dipD: tr.mode === "yield" && dipD ? money(+d.toFixed(2)) : "", dipD0: money(+d0.toFixed(2)),
           rows, px: money(price), nowAt: at(price),
           nowStyle: at(price) > 80 ? { left: "100%", transform: "translateX(-100%)" } : at(price) < 20 ? { left: "0", transform: "none" } : {},
           avg: avg ? money(+avg.toFixed(2)) : "–", avgN: t("trAvgN", num(S), money(Math.round(spent))),
@@ -2258,6 +2282,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         o.payout = e4 > 0 && r.div > 0 ? r.div / e4 : null;
         o.payS = o.payout == null ? "–" : pct(o.payout);
         o.payN = o.payout == null ? t("rcNoData") : t(o.payout < 0.7 ? "rcPayLo" : "rcPayHi");
+        // Dip check (buy side): weakness that predicted a dividend cut within ~14 months in the backtest (68 buys at 6%+ after
+        // a 15%+ fall): payout >100% or a loss → 80% cut (vs 47% overall), revenue 12-mo < −10% → 58%, op. profit 4-qtr < −20% → 56%
+        const lossy = !(e4 > 0) || (r.div > 0 && r.div / e4 > 1);
+        o.dip = [
+          { k: "dipRev", v: rg, on: rg != null && rg < -0.10, n: t("dipRevN") },
+          { k: useOp ? "dipOp" : "dipEps", v: eg, on: eg != null && eg < -0.20, n: t("dipOpN") },
+          { k: "dipPay", v: e4 > 0 && r.div > 0 ? r.div / e4 : null, on: lossy && r.div > 0, n: e4 > 0 ? t("dipPayN") : t("dipLoss") }
+        ].map(x => ({ ...x, vs: x.v == null ? (x.on ? t("dipLossS") : "–") : x.k === "dipPay" ? pct(x.v) : signed(x.v * 100, z => z.toFixed(1)) + "%", l: x.on ? "lr" : "lx" }));
+        o.dipN = o.dip.filter(x => x.on).length; o.dipOn = o.dipN > 0;
+        o.showDip = o.yld >= RC_LO || o.dipOn;
         o.v = o.score === 3 ? "rcV3" : o.score === 2 ? "rcV2" : "rcV01";
         o.vl = o.score === 3 ? "lg" : o.score === 2 ? "ly" : "lx";
         o.kind = "ok";
