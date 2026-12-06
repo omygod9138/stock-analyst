@@ -429,6 +429,19 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .liq-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 10px; }
 .liq-score { font: 600 34px var(--f-mono); font-variant-numeric: tabular-nums; }
 .liq-band { font: 600 13px var(--f-body); padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.rc-sig { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+.rc-sig .y { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.rc-sig .v { font-family: var(--f-mono); font-size: 1.15rem; } .rc-on { margin-left: 6px; font-size: .75rem; color: var(--muted); font-family: var(--f-body); }
+.rc-v { margin: 12px 0 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
+.rc-v.rc-lg { border-color: var(--down); } .rc-v.rc-ly { border-color: var(--mark-buy); }
+.rc-chart { margin: 12px 0 0; } .rc-chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.rc-grid line { stroke: var(--line); stroke-width: .6; } .rc-grid text { fill: var(--muted); font-size: 12px; font-family: var(--f-mono); }
+.rc-band { fill: var(--bond); opacity: .14; } .rc-hi { fill: none; stroke: var(--bond); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.rc-lo { fill: none; stroke: var(--bond); stroke-width: 1; stroke-dasharray: 2 3; } .rc-px { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; }
+.rc-x { stroke: var(--muted); stroke-width: 1; } .rc-dot { fill: var(--fg); stroke: var(--panel); stroke-width: 2; }
+.rc-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.rc-leg i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 5px; }
+.rc-leg .k-px { border-top: 2px solid var(--fg); } .rc-leg .k-hi { border-top: 2px dashed var(--bond); } .rc-leg .k-band { height: 10px; background: var(--bond); opacity: .25; }
 .hot { color: var(--up); } .warm { color: var(--mark-buy); } .cool { color: var(--down); }
 .thermo { position: relative; height: 14px; border-radius: 7px; margin: 14px 0 22px; background: linear-gradient(90deg, var(--up) 0%, var(--mark-buy) 50%, var(--down) 80%, var(--down) 100%); }
 .thermo .tick { position: absolute; top: -4px; width: 4px; height: 22px; border-radius: 2px; background: var(--fg); border: 2px solid var(--panel); transform: translateX(-50%); box-sizing: content-box; }
@@ -490,6 +503,36 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         <div class="y"><span class="lbl">{{ t('avgYld') }}</span><span class="v" id="dAvgY">{{ dm.avgY }}</span><span class="note" id="dAvgYN">{{ dm.avgYN }}</span></div>
         <div class="y"><span class="lbl">{{ t('prDiv') }}</span><span class="v" id="dPr">{{ pr.v }}</span><span class="d" v-if="pr.d" :class="pr.c">{{ pr.d }}</span><span class="note" id="dPrN">{{ pr.n }}</span></div>
         <div class="y"><span class="lbl">{{ t('prFcf') }}</span><span class="v" id="dFcf">{{ pr.fv }}</span><span class="d" v-if="pr.fd" :class="pr.fc">{{ pr.fd }}</span><span class="note" id="dFcfN">{{ pr.fn }}</span></div>
+      </div>
+      <div class="rc" id="rc" v-if="rc">
+        <h2>{{ t('rcH') }}</h2>
+        <p class="hint">{{ t('rcIntro', RC_LO, RC_HI) }}</p>
+        <div class="kpis rc-k">
+          <div class="y main"><span class="lbl">{{ t('rcNow') }}</span><span class="v" :class="rc.zoneC">{{ pct(rc.yld / 100) }}</span><span class="note">{{ t(rc.zone, RC_LO, RC_HI) }}</span></div>
+          <div class="y"><span class="lbl">{{ t('rcSellAt', RC_LO) }}</span><span class="v">{{ rc.sell ? money(+rc.sell.toFixed(2)) : t('na') }}</span><span class="note">{{ t('rcBuyAt', RC_HI, rc.buy ? money(+rc.buy.toFixed(2)) : t('na')) }}</span></div>
+        </div>
+        <p class="hint" v-if="rc.kind === 'loading'">{{ t('prLoad') }}</p>
+        <p class="hint no" v-else-if="rc.kind === 'fail'">{{ t('prFail', rc.msg) }}</p>
+        <template v-else>
+          <div class="rc-sig">
+            <div class="y" v-for="x in rc.sig" :key="x.k"><span class="lbl"><span class="light" :class="x.l" aria-hidden="true"></span>{{ t(x.k) }}</span><span class="v">{{ x.vs }}<small class="rc-on">{{ x.v == null ? '' : x.on ? t('rcOn') : t('rcOff') }}</small></span><span class="note">{{ x.n }}</span></div>
+            <div class="y"><span class="lbl"><span class="light lx" aria-hidden="true"></span>{{ t('rcPay') }}</span><span class="v">{{ rc.payS }}</span><span class="note">{{ rc.payN }}</span></div>
+          </div>
+          <p class="rc-v" :class="'rc-' + rc.vl"><span class="light" :class="rc.vl" aria-hidden="true"></span><b>{{ t('rcScore', rc.score) }}</b> {{ t(rc.v) }}</p>
+        </template>
+        <figure class="rc-chart" v-if="rc.pts">
+          <svg viewBox="0 0 600 220" role="img" :aria-label="t('rcChartA', RC_LO, RC_HI)" @pointermove="rcMove" @pointerleave="rcHover = null">
+            <g class="rc-grid"><template v-for="g in rc.yt" :key="g.y"><line :x1="rc.pl" :x2="rc.pr" :y1="g.y" :y2="g.y"/><text :x="rc.pl - 4" :y="g.y + 3" text-anchor="end">{{ g.s }}</text></template>
+              <text v-for="g in rc.xt" :key="g.s" :x="g.x" :y="rc.Hh - 6" text-anchor="middle">{{ g.s }}</text></g>
+            <path v-for="(b, i) in rc.band" :key="i" class="rc-band" :d="b"/>
+            <path class="rc-hi" :d="rc.hiPath"/><path class="rc-lo" :d="rc.loPath"/>
+            <path class="rc-px" :d="rc.pxPath"/>
+            <template v-if="rcHover != null"><line class="rc-x" :x1="rc.pts[rcHover].x" :x2="rc.pts[rcHover].x" :y1="rc.pt" :y2="rc.pb"/><circle class="rc-dot" :cx="rc.pts[rcHover].x" :cy="rc.pts[rcHover].y" r="4"/></template>
+          </svg>
+          <figcaption class="rc-leg"><span><i class="k-px"></i>{{ t('rcLegPx') }}</span><span><i class="k-hi"></i>{{ t('rcLegHi', RC_LO) }}</span><span><i class="k-band"></i>{{ t('rcLegBand', RC_LO, RC_HI) }}</span><span v-if="rc.log" class="note">{{ t('rcLog') }}</span></figcaption>
+          <p class="bar-tip">{{ rcTip || t('rcTipH') }}</p>
+        </figure>
+        <p class="hint">{{ t('rcNote') }}</p>
       </div>
       <div>
         <h2>{{ t('budgetH') }}</h2>
@@ -1144,6 +1187,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlLiqT: "Liquidity score {0}/100, {1} · balance sheet {2}", wlNoStd: "No sector standard · balance sheet {0}", wlSortBest: "Sort best first", wlSortList: "Back to list order", wlYoc: "{0} on cost",
       wlImported: "Imported {0} new, {1} already in the list.", wlBadFile: "Couldn't read that file: {0}", wlNoStocks: "no TW stock codes found",
       wlSaved: "Saved {0}.", wlSaveFail: "Export failed: {0}",
+      rcH: "Rally check: cyclical or real growth?", rcIntro: "Your band: buy at {0}–{1}% yield, sell under {0}%. Before selling, check whether the business is growing: if revenue, operating profit and dividend are all growing, the band itself is moving up.",
+      rcNow: "Yield now", rcZoneHi: "Under {0}%: above your sell line", rcZoneIn: "Inside your {0}–{1}% band", rcZoneLo: "Over {1}%: below your band (cheap)", rcZoneNone: "No dividend in the last 12 months",
+      rcSellAt: "Price at {0}% yield", rcBuyAt: "{0}% yield at {1}",
+      rcRev: "Revenue, last 12 mo YoY", rcRevN: "12 months to {0} vs the 12 before; on at +10%", rcOp: "Operating profit, last 4 qtrs YoY", rcEps: "EPS, last 4 qtrs YoY", rcEpsN: "4 quarters to {0} vs the 4 before; on at +10%",
+      rcDiv: "Dividend growth, 3 yrs per year", rcDivN: "{0} → {1} a year; on at +5%", rcNoData: "Not enough data", rcOn: "growing", rcOff: "not yet",
+      rcPay: "Payout ratio", rcPayLo: "Under 70%: room to raise the dividend (leans growth)", rcPayHi: "70% or more: most profit already paid out",
+      rcScore: "{0} of 3 growth signals.", rcV01: "Likely a cyclical rally: your sell-under-4% rule has worked here (backtest: beat holding by ~2–3% over 3 yrs).", rcV2: "Mixed: consider selling half and keeping half.", rcV3: "Likely real growth: keep a core position. In the backtest, selling these lost to holding (median −8% over 3 yrs) and 1 in 5 never came back to 4%.",
+      rcChartA: "Price over 10 years against the price band where the yield is {0}% to {1}%", rcLegPx: "Price", rcLegHi: "{0}% yield (sell line)", rcLegBand: "{0}–{1}% band", rcLog: "log scale",
+      rcTip: "{0}: price {1} · yield {2} · sell line {3} · 6% line {4}", rcTipH: "Hover or tap the chart for a date.",
+      rcNote: "When the band steps up year after year (dividend rising) the stock is growing; when the price leaves the band but the band stays flat, it's a rally that usually comes back. Backtest: 105 rally sells, 55 TW dividend stocks, 2010–2023; small sample, not advice.",
       trH: "Tranche buy plan", trMode: "Trigger type", trDrop: "Price drop %", trYield: "Target yield", trSplit: "Budget split", trEq: "Equal", trPyr: "Pyramid 1:2:3",
       trN: "Tranches", trDropStep: "Drop per tranche", trY0: "First target yield", trYs: "Yield step", trHoldS: "Shares you hold", trHoldA: "Your avg price",
       trTrig: "Trigger", trSh: "Shares", trCost: "Cost", trAvg: "Avg after", trYoc: "Yield on cost", trSt: "Status",
@@ -1276,6 +1329,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       wlLiqT: "流動性分數 {0}／100，{1} · 財報 {2}", wlNoStd: "尚無產業標準 · 財報 {0}", wlSortBest: "依最佳排序", wlSortList: "恢復清單順序", wlYoc: "成本殖利率 {0}",
       wlImported: "已匯入 {0} 檔新股票，{1} 檔已在清單中。", wlBadFile: "無法讀取這個檔案：{0}", wlNoStocks: "找不到台股代號",
       wlSaved: "已儲存 {0}。", wlSaveFail: "匯出失敗：{0}",
+      rcH: "漲勢檢查：景氣循環還是真成長？", rcIntro: "你的區間：殖利率 {0}–{1}% 買進，低於 {0}% 賣出。賣之前先看公司是否在成長：營收、營業利益、股利都在成長，代表整個區間本身在往上移。",
+      rcNow: "目前殖利率", rcZoneHi: "低於 {0}%：已超過賣出線", rcZoneIn: "在 {0}–{1}% 區間內", rcZoneLo: "高於 {1}%：低於區間（便宜）", rcZoneNone: "近 12 個月沒有配息",
+      rcSellAt: "殖利率 {0}% 的價格", rcBuyAt: "殖利率 {0}% 價格 {1}",
+      rcRev: "近 12 個月營收年增", rcRevN: "至 {0} 的 12 個月 vs 前 12 個月；+10% 以上亮燈", rcOp: "近 4 季營業利益年增", rcEps: "近 4 季 EPS 年增", rcEpsN: "至 {0} 的 4 季 vs 前 4 季；+10% 以上亮燈",
+      rcDiv: "股利 3 年年均成長", rcDivN: "{0} → {1}；每年 +5% 以上亮燈", rcNoData: "資料不足", rcOn: "成長中", rcOff: "未達",
+      rcPay: "配發率", rcPayLo: "低於 70%：還有加發股利的空間（偏成長）", rcPayHi: "70% 以上：獲利大多已配出",
+      rcScore: "3 個成長訊號亮 {0} 個。", rcV01: "較像景氣循環漲勢：低於 4% 賣出的規則在這類情況有效（回測：3 年後比續抱多約 2–3%）。", rcV2: "訊號分歧：可考慮賣一半、留一半。", rcV3: "較像真成長：建議保留核心部位。回測中這類賣出輸給續抱（3 年中位數 −8%），且約 5 檔有 1 檔殖利率再也沒回到 4%。",
+      rcChartA: "近 10 年股價與殖利率 {0}% 至 {1}% 的價格區間", rcLegPx: "股價", rcLegHi: "殖利率 {0}%（賣出線）", rcLegBand: "{0}–{1}% 區間", rcLog: "對數刻度",
+      rcTip: "{0}：股價 {1} · 殖利率 {2} · 賣出線 {3} · 6% 線 {4}", rcTipH: "滑過或點選圖表查看日期。",
+      rcNote: "區間逐年往上走（股利提高）代表公司在成長；股價脫離區間但區間沒動，通常是會回來的漲勢。回測：55 檔台股配息股、2010–2023 共 105 次漲勢賣出；樣本小，僅供參考。",
       trH: "分批買進計畫", trMode: "觸發方式", trDrop: "跌幅 %", trYield: "目標殖利率", trSplit: "預算分配", trEq: "平均", trPyr: "金字塔 1:2:3",
       trN: "批數", trDropStep: "每批跌幅", trY0: "第一批殖利率", trYs: "殖利率級距", trHoldS: "目前持股", trHoldA: "目前均價",
       trTrig: "觸發價", trSh: "股數", trCost: "成本", trAvg: "買後均價", trYoc: "成本殖利率", trSt: "狀態",
@@ -1401,6 +1464,15 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     while (ttm.length > 1 && day(ttm[ttm.length - 1].ex) - day(ttm[0].ex) > 365 - gap / 2) ttm.shift();
     return ttm;
   }
+  // annual cash dividend as known on day d: the last k payouts, k = payouts per year over the 3 years before d;
+  // 0 when the latest payout is over ~16 months old (dividend stopped). Same rule as the 2026-12 backtest.
+  function divAt(pays, d) {
+    const back = n => iso(new Date(Date.parse(d) - n * 864e5));
+    const past = pays.filter(x => x.ex <= d);
+    if (!past.length) return 0;
+    const d3 = back(1096), k = Math.max(1, Math.round(past.filter(x => x.ex > d3).length / 3)), last = past.slice(-k);
+    return last[0].ex < back(500) ? 0 : last.reduce((a, x) => a + x.cash, 0);
+  }
   // watchlist refresh: latest close + last-12-month dividend only (3 small requests instead of a full lookup)
   async function quoteOf(code) {
     const [px, dv, pv] = await Promise.all([
@@ -1427,13 +1499,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     const last = days[days.length - 1];
     if (!last) throw new Error("no price data for " + code);
     const pays = paysOf(dv, adj), ttm = ttmOf(pays);
+    // weekly closes for the last ~10 years (Rally check band chart)
+    const from10 = iso(new Date(Date.now() - 3653 * 864e5));
+    const hist = days.filter((x, i) => x.date >= from10 && (i % 5 === 0 || i === days.length - 1)).map(x => ({ d: x.date, c: x.close }));
     let hi = days[0], lo = days[0];
     days.forEach(x => { if (x.max > hi.max) hi = x; if (x.min > 0 && x.min < lo.min) lo = x; });
     return {
       code, name: info[0] && info[0].stock_name, type: info[0] && info[0].type, industry: info[0] && info[0].industry_category,
       inds: [...new Set(info.map(x => x.industry_category).filter(Boolean))],
       close: last.close, date: last.date, prev: days.length > 1 ? days[days.length - 2].close : last.close, since: days[0].date,
-      div: ttm.reduce((a, b) => a + b.cash, 0), n: ttm.length, pays, hi, lo, per: per[per.length - 1], avgClose: avgCloseByYear(days), pars
+      div: ttm.reduce((a, b) => a + b.cash, 0), n: ttm.length, pays, hist, hi, lo, per: per[per.length - 1], avgClose: avgCloseByYear(days), pars
     };
   }
 
@@ -1478,10 +1553,11 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 
   // financial statements: FinMind gives single-quarter income values; a year counts once all 4 quarters are in
   async function finLookup(code) {
-    const [is, bs, cf] = await Promise.all([
+    const [is, bs, cf, mr] = await Promise.all([
       fm("TaiwanStockFinancialStatements", code, (new Date().getFullYear() - 6) + "-01-01"),
       fm("TaiwanStockBalanceSheet", code, iso(new Date(Date.now() - 550 * 864e5))),
-      fm("TaiwanStockCashFlowsStatement", code, (new Date().getFullYear() - 6) + "-01-01").catch(() => [])  // year-to-date cumulative
+      fm("TaiwanStockCashFlowsStatement", code, (new Date().getFullYear() - 6) + "-01-01").catch(() => []),  // year-to-date cumulative
+      fm("TaiwanStockMonthRevenue", code, iso(new Date(Date.now() - 820 * 864e5))).catch(() => [])  // Rally check: 12-month revenue YoY
     ]);
     const byDate = rows => { const o = {}; rows.forEach(x => { (o[x.date] = o[x.date] || {})[x.type] = x.value; }); return o; };
     const q = byDate(is), dates = Object.keys(q).sort();
@@ -1499,7 +1575,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       ttm: last4.length === 4 ? { eps: last4.reduce((a, d) => a + (q[d].EPS || 0), 0), from: last4[0], to: last4[3] } : null,
       bs: bd ? { date: bd, ...b[bd] } : null,
       bsAll: bds.map(d => ({ date: d, ...b[d] })),
-      q, dates, cf: byDate(cf)
+      q, dates, cf: byDate(cf),
+      rev: mr.map(x => ({ ym: x.revenue_year * 12 + x.revenue_month - 1, v: x.revenue })).sort((a, b) => a.ym - b.ym)
     };
   }
 
@@ -2035,6 +2112,92 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         }
         return o;
       });
+      // ---- Rally check: is a rise that pushed the yield under 4% cyclical or real growth? ----
+      // Backtest (2026-12, 55 TW dividend stocks, 105 rally sells 2010–2023): with all 3 growth signals on
+      // (revenue, operating income, dividend), selling at <4% lost to holding (median −8% after 3 yrs); with 0–2 on, selling won (~+2–3.5%).
+      const RC_LO = 4, RC_HI = 6;   // the user's yield band: sell under 4%, buy back at 4–6%
+      const rcHover = ref(null);    // index of the chart point under the pointer
+      const rc = computed(() => {
+        const r = R.value, f = fin.value;
+        if (!r || r.industry === "ETF" || (r.inds || []).includes("ETF")) return null;
+        const o = { yld: r.close > 0 ? r.div / r.close * 100 : 0 };
+        o.zone = !(r.div > 0) ? "rcZoneNone" : o.yld < RC_LO ? "rcZoneHi" : o.yld <= RC_HI ? "rcZoneIn" : "rcZoneLo";
+        o.zoneC = o.zone === "rcZoneHi" ? "no" : o.zone === "rcZoneIn" || o.zone === "rcZoneLo" ? "ok" : "flat";
+        o.sell = r.div > 0 ? r.div / (RC_LO / 100) : null; o.buy = r.div > 0 ? r.div / (RC_HI / 100) : null;
+        // band chart: weekly price vs the price where the yield is 6% / 4%, dividend as known on each day
+        const H = r.hist || [];
+        if (H.length > 10) {
+          const pts = H.map((x, i) => { const d = i === H.length - 1 ? r.div : divAt(r.pays, x.d); return { d: x.d, c: x.c, hi: d > 0 ? d / (RC_LO / 100) : null, lo: d > 0 ? d / (RC_HI / 100) : null }; });
+          const vals = pts.flatMap(p => [p.c, p.hi, p.lo]).filter(v => v > 0);
+          const mn = Math.min(...vals), mx = Math.max(...vals), log = mx / mn > 5;
+          const W = 600, Hh = 220, P = { l: 44, r: 8, t: 8, b: 22 };
+          const fy = log ? v => Math.log(v) : v => v, y0 = fy(mn * (log ? 0.9 : 0.95)), y1 = fy(mx * (log ? 1.1 : 1.03));
+          const X = i => P.l + i / (pts.length - 1) * (W - P.l - P.r), Y = v => P.t + (1 - (fy(v) - y0) / (y1 - y0)) * (Hh - P.t - P.b);
+          const line = k => { let s = "", on = false; pts.forEach((p, i) => { if (p[k] > 0) { s += (on ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[k]).toFixed(1); on = true; } else on = false; }); return s; };
+          // shaded band, one polygon per stretch with a dividend
+          const band = []; let seg = [];
+          pts.forEach((p, i) => { if (p.hi > 0) seg.push(i); if ((!(p.hi > 0) || i === pts.length - 1) && seg.length) { band.push(seg); seg = []; } });
+          o.band = band.filter(s => s.length > 1).map(s => "M" + s.map(i => X(i).toFixed(1) + " " + Y(pts[i].hi).toFixed(1)).join("L") + "L" + [...s].reverse().map(i => X(i).toFixed(1) + " " + Y(pts[i].lo).toFixed(1)).join("L") + "Z");
+          o.pxPath = line("c"); o.hiPath = line("hi"); o.loPath = line("lo");
+          // y ticks: 4 nice values; x ticks: each Jan of every other year
+          const ticks = [];
+          if (log) { for (let e = Math.floor(Math.log10(mn)); e <= Math.ceil(Math.log10(mx)); e++) [1, 2, 5].forEach(m => { const v = m * 10 ** e; if (fy(v) >= y0 && fy(v) <= y1) ticks.push(v); }); }
+          else { const step = [1, 2, 2.5, 5, 10].map(m => m * 10 ** Math.floor(Math.log10((mx - mn) / 4))).find(s => (mx - mn) / s <= 5) || (mx - mn) / 4; for (let v = Math.ceil(mn * 0.95 / step) * step; v <= mx * 1.03; v += step) ticks.push(v); }
+          o.yt = ticks.map(v => ({ y: Y(v), s: v >= 1000 ? Math.round(v).toLocaleString() : +v.toFixed(v < 10 ? 1 : 0) }));
+          o.xt = pts.map((p, i) => ({ i, y: +p.d.slice(0, 4), m: p.d.slice(5, 7) })).filter((p, i, a) => i && p.y !== a[i - 1].y && p.y % 2 === 0).map(p => ({ x: X(p.i), s: p.y }));
+          o.log = log; o.W = W; o.Hh = Hh; o.pl = P.l; o.pr = W - P.r; o.pt = P.t; o.pb = Hh - P.b;
+          o.pts = pts.map((p, i) => ({ ...p, x: X(i), y: Y(p.c) }));
+          o.lblHi = pts[pts.length - 1].hi ? Y(pts[pts.length - 1].hi) : null; o.lblLo = pts[pts.length - 1].lo ? Y(pts[pts.length - 1].lo) : null;
+        }
+        // growth signals need the earnings + revenue data (loaded with the Financials data)
+        if (!f || f.code !== r.code || f.kind === "loading") { o.kind = "loading"; return o; }
+        if (f.kind === "fail") { o.kind = "fail"; o.msg = f.msg; return o; }
+        const D = f.data, adj = d => (r.pars || []).reduce((k, p) => d < p.date ? k * p.k : k, 1);
+        const sig = [];
+        // 1. revenue: last 12 months vs the 12 before (needs 24 consecutive months)
+        const rv = D.rev || [], last = rv.length ? rv[rv.length - 1].ym : null, by = {}; rv.forEach(x => { by[x.ym] = x.v; });
+        let rg = null, rTo = "";
+        if (last != null) {
+          const sum = (a, b) => { let s = 0; for (let m = a; m <= b; m++) { if (!(by[m] > 0)) return null; s += by[m]; } return s; };
+          const a = sum(last - 11, last), b = sum(last - 23, last - 12);
+          if (a && b) { rg = a / b - 1; rTo = Math.floor(last / 12) + "-" + String(last % 12 + 1).padStart(2, "0"); }
+        }
+        sig.push({ k: "rcRev", v: rg, on: rg != null && rg >= 0.10, n: rg == null ? t("rcNoData") : t("rcRevN", rTo) });
+        // 2. core profit: operating income, last 4 quarters vs the 4 before (skips one-off non-operating gains, e.g. 2303 Q2 2026);
+        //    EPS when there is no operating income line (banks, insurers). EPS (last 4 quarters) also feeds the payout ratio.
+        const qd = D.dates.filter(d => D.q[d].EPS != null), q4 = qd.slice(-4);
+        const e4 = q4.length === 4 ? q4.reduce((s, d) => s + D.q[d].EPS * adj(d), 0) : null;
+        const od = D.dates.filter(d => D.q[d].OperatingIncome != null), useOp = od.length >= qd.length - 2 && od.length >= 8;
+        const g8 = (useOp ? od : qd).slice(-8), val = d => useOp ? D.q[d].OperatingIncome : D.q[d].EPS * adj(d);
+        let eg = null;
+        if (g8.length === 8) { const a = g8.slice(4).reduce((s, d) => s + val(d), 0), b = g8.slice(0, 4).reduce((s, d) => s + val(d), 0); if (b > 0) eg = a / b - 1; }
+        sig.push({ k: useOp ? "rcOp" : "rcEps", v: eg, on: eg != null && eg >= 0.10, n: eg == null ? t("rcNoData") : t("rcEpsN", g8[7]) });
+        // 3. dividend: 3-year growth per year
+        const d3 = divAt(r.pays, iso(new Date(Date.now() - 1096 * 864e5)));
+        const dg = r.div > 0 && d3 > 0 ? (r.div / d3) ** (1 / 3) - 1 : null;
+        sig.push({ k: "rcDiv", v: dg, on: dg != null && dg >= 0.05, n: dg == null ? t("rcNoData") : t("rcDivN", money(+d3.toFixed(2)), money(+r.div.toFixed(2))) });
+        o.sig = sig.map(s => ({ ...s, vs: s.v == null ? "–" : signed(s.v * 100, x => x.toFixed(1)) + "%", l: s.v == null ? "lx" : s.on ? "lg" : "lx" }));
+        o.score = sig.filter(s => s.on).length;
+        o.payout = e4 > 0 && r.div > 0 ? r.div / e4 : null;
+        o.payS = o.payout == null ? "–" : pct(o.payout);
+        o.payN = o.payout == null ? t("rcNoData") : t(o.payout < 0.7 ? "rcPayLo" : "rcPayHi");
+        o.v = o.score === 3 ? "rcV3" : o.score === 2 ? "rcV2" : "rcV01";
+        o.vl = o.score === 3 ? "lg" : o.score === 2 ? "ly" : "lx";
+        o.kind = "ok";
+        return o;
+      });
+      const rcTip = computed(() => {
+        const o = rc.value, i = rcHover.value;
+        if (!o || !o.pts || i == null || !o.pts[i]) return "";
+        const p = o.pts[i];
+        return t("rcTip", p.d, money(+p.c.toFixed(2)), p.hi ? pct(p.hi * RC_LO / 100 / p.c) : "–", p.hi ? money(+p.hi.toFixed(2)) : "–", p.lo ? money(+p.lo.toFixed(2)) : "–");
+      });
+      const rcMove = e => {
+        const o = rc.value; if (!o || !o.pts) return;
+        const b = e.currentTarget.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * o.W;
+        let best = 0; o.pts.forEach((p, i) => { if (Math.abs(p.x - x) < Math.abs(o.pts[best].x - x)) best = i; });
+        rcHover.value = best;
+      };
       const fo = computed(() => {
         const f = fin.value, r = R.value;
         if (!f || !r || f.code !== r.code) return null;
@@ -2749,7 +2912,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         etf, etfo, isEtf, etfSort, openCode,
         q, loading, tick, tickParts, go,
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
-        watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr,
+        watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr, rc, rcHover, rcTip, rcMove, RC_LO, RC_HI,
         news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS,
         bonds, bdIn, bdMsg, BD_CUR, BD_FQ, addBond, removeBond, bdRows, bdTot, bdFx, bdCal,
         ovPool, ovCodes, toggleOv, ovRes, ovPair,
