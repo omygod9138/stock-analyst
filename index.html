@@ -481,6 +481,25 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .rc-x { stroke: var(--muted); stroke-width: 1; } .rc-dot { fill: var(--fg); stroke: var(--panel); stroke-width: 2; }
 .rc-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8rem; color: var(--muted); margin-top: 4px; }
 .rc-leg i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 5px; }
+.mk-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mk-top .btn { font: 600 13px var(--f-body); color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 6px; padding: 6px 12px; cursor: pointer; } .mk-top .btn:disabled { opacity: .5; cursor: default; }
+.mk-hero { margin-top: 12px; }
+.mk-gauge { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.mk-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.mk-track span { font-size: .78rem; text-align: center; padding: 8px 2px; background: color-mix(in srgb, var(--line) 55%, transparent); color: var(--muted); }
+.mk-track span:first-child { border-radius: 6px 0 0 6px; } .mk-track span:last-child { border-radius: 0 6px 6px 0; }
+.mk-track span.on { background: var(--hc, var(--fg)); color: var(--panel); font-weight: 600; }
+.mk-dots { display: flex; align-items: center; gap: 2px; font-family: var(--f-mono); } .mk-dots .light { margin-right: 2px; } .mk-dots b { margin-left: 6px; font-size: 1.1rem; }
+.mk-sig { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 10px; margin-top: 12px; }
+.mk-c { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.mk-c .lbl { font-weight: 600; } .mk-c .v { font: 600 20px var(--f-mono); } .mk-c .note { font-size: 12px; color: var(--muted); }
+.mk-how { font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
+.mk-sp { margin: 6px 0 0; } .mk-sp svg { width: 100%; height: 70px; display: block; }
+.mk-sp path { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
+.mk-sp .ix { stroke: var(--muted); } .mk-sp .mg { stroke: var(--up); } .mk-sp .fu { stroke: var(--bond); } .mk-sp .pe { stroke: var(--fg); } .mk-sp .avg { stroke: var(--accent); stroke-dasharray: 4 3; stroke-width: 1.2; }
+.rc-leg .k-ix { border-top: 2px solid var(--muted); } .rc-leg .k-mg { border-top: 2px solid var(--up); } .rc-leg .k-fu { border-top: 2px solid var(--bond); } .rc-leg .k-pe { border-top: 2px solid var(--fg); } .rc-leg .k-avg { border-top: 2px dashed var(--accent); }
+.mk-t { margin-top: 8px; } .mk-t td, .mk-t th { text-align: right; } .mk-t td:first-child, .mk-t th:first-child { text-align: left; }
+@media (max-width: 560px) { .mk-gauge { grid-template-columns: 1fr; } .mk-track span { font-size: .7rem; } }
 .rc-leg .k-px { border-top: 2px solid var(--fg); } .rc-leg .k-hi { border-top: 2px dashed var(--bond); } .rc-leg .k-band { height: 10px; background: var(--bond); opacity: .25; }
 .hot { color: var(--up); } .warm { color: var(--mark-buy); } .cool { color: var(--down); }
 .thermo { position: relative; height: 14px; border-radius: 7px; margin: 14px 0 22px; background: linear-gradient(90deg, var(--up) 0%, var(--mark-buy) 50%, var(--down) 80%, var(--down) 100%); }
@@ -1184,6 +1203,43 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       </template>
     </div>
   </section>
+  <section class="panel" id="pane-market" role="tabpanel" aria-labelledby="tab-market" :hidden="tab !== 'market'">
+    <div class="mk-top"><h2 style="margin:0">{{ t('mkH') }}</h2><button type="button" class="btn sm" @click="mkLoad(true)" :disabled="mkBusy">{{ t('mkRefresh') }}</button></div>
+    <p class="hint" style="margin-top:6px">{{ t('mkIntro') }}</p>
+    <p class="hint" v-if="!mk || mk.kind === 'loading'" style="margin-top:12px">{{ t('mkLoading') }}</p>
+    <p class="hint no" v-else-if="mk.kind === 'fail'" style="margin-top:12px">{{ t('mkFail', mk.msg) }}</p>
+    <template v-else>
+      <p class="hint no" v-if="mk.stale" style="margin-top:8px">{{ t('mkStale', mk.day) }}</p>
+      <div class="rc-hero mk-hero" :class="'hc-' + mk.hc">
+        <p class="rc-head"><b>{{ t(mk.head) }}</b><span>{{ t(mk.head + 'N') }}</span></p>
+        <div class="mk-gauge">
+          <div class="mk-track"><span v-for="(s, i) in MK_SEGS" :key="s" :class="{ on: mk.seg === i }">{{ t(s) }}</span></div>
+          <div class="mk-dots" :aria-label="t('mkScore', mk.scoreS, mk.asOf)"><span v-for="s in mk.sig" :key="s.k" class="light" :class="s.l" :title="t(s.k)"></span><b>{{ mk.scoreS }} / 4</b></div>
+        </div>
+        <p class="rc-mv2" style="margin:0">{{ t('mkScore', mk.scoreS, mk.asOf) }}</p>
+      </div>
+      <div class="mk-sig">
+        <div class="mk-c" v-for="(s, i) in mk.sig" :key="s.k">
+          <span class="lbl"><span class="light" :class="s.l" aria-hidden="true"></span>{{ i + 1 }}. {{ t(s.k) }}</span>
+          <span class="v">{{ s.vs }}<small class="rc-on">{{ t(s.st) }}</small></span>
+          <span class="note">{{ s.n }}</span>
+          <figure class="mk-sp" v-if="s.paths">
+            <svg viewBox="0 0 300 70" preserveAspectRatio="none" role="img" :aria-label="t(s.k)"><path v-for="p in s.paths" :key="p.c" :class="p.c" :d="p.d" vector-effect="non-scaling-stroke"/></svg>
+            <figcaption class="rc-leg"><span v-for="p in s.paths" :key="p.c"><i :class="'k-' + p.c"></i>{{ t(p.lg) }}</span><span class="note">{{ s.span }}</span></figcaption>
+          </figure>
+          <span class="mk-how">{{ t(s.k + 'How') }}</span>
+        </div>
+      </div>
+      <details class="rc-more" v-if="mk.estRows">
+        <summary>{{ t('mkEstT', mk.fy) }}</summary>
+        <table class="tr-t mk-t">
+          <thead><tr><th>{{ t('mkTS') }}</th><th>{{ t('mkTW') }}</th><th>{{ t('mkTP') }}</th><th>{{ t('mkTU') }}</th><th>{{ t('mkTD') }}</th><th>{{ t('mkTN') }}</th><th>{{ t('mkTE') }}</th></tr></thead>
+          <tbody><tr v-for="r in mk.estRows" :key="r.c"><td>{{ r.c }} {{ r.n }}</td><td>{{ r.w }}</td><td>{{ r.pe }}</td><td class="down">{{ r.up }}</td><td class="up">{{ r.down }}</td><td>{{ r.num }}</td><td>{{ r.med }}</td></tr></tbody>
+        </table>
+      </details>
+      <p class="pf-note">{{ t('mkNote', mk.etfDate) }}</p>
+    </template>
+  </section>
   <section class="panel" id="pane-spend" role="tabpanel" aria-labelledby="tab-spend" :hidden="tab !== 'spend'">
     <p class="pf-note" style="margin-top:0">{{ t('spIntro') }}</p>
     <p class="det-empty" v-if="!spend.length && !bills.length" style="margin-top:12px">{{ t('spEmpty') }}</p>
@@ -1294,6 +1350,14 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   // ---- locale: English / Traditional Chinese, remembered in localStorage ----
   const I18N = {
     en: {
+      mkH: "Market entry check", tabMkt: "Market", mkRefresh: "Refresh", mkIntro: "Four signals analysts watch to judge whether a market drop is ending: margin debt, foreign futures shorts, valuation and earnings estimates. The more are on, the better the time to start buying in steps.", mkLoading: "Loading market data…", mkFail: "Couldn't load market data: {0}", mkStale: "Refresh failed; showing data saved on {0}.",
+      mkS1: "Wait", mkS2: "Mixed", mkS3: "Favorable", mkS4: "Strong", mkH1: "Wait", mkH1N: "Few signals support buying yet. Keep watching and keep cash ready.", mkH2: "Mixed", mkH2N: "Some signals support buying, some don't. Start small and keep cash for lower prices.", mkH3: "Favorable", mkH3N: "Most signals support buying. Add in tranches rather than all at once.", mkH4: "Strong entry signal", mkH4N: "All four signals line up. Still buy in steps: signals can stay on while prices fall further.",
+      mkScore: "{0} of 4 signals on (amber = ½) · data to {1}", mkOn: "On", mkPart: "Partly", mkOff: "Off", mkNa: "No data", mkNaN: "Not enough data to judge.", mkSpan: "{0} → {1}",
+      mkMg: "Margin debt (融資餘額)", mkMgV: "{0} from peak", mkMgN: "NT${0} now vs NT${1} peak ({2}). Since the index's low on {3}: index {4}, margin debt {5}.", mkMgHow: "On when margin debt is ≥10% below its 1-year peak and has risen less than the index since the index's 6-month low: leverage was flushed out and isn't piling back in.", mkLgIx: "TAIEX", mkLgMg: "Margin debt",
+      mkFu: "Foreign futures net short (外資台指期淨空單)", mkFuV: "{0} contracts", mkFuL: "Net long {0}", mkFuN: "{0} vs 5 trading days ago · {1} vs 20 days ago (TX, as of {2}).", mkFuHow: "On when foreign investors' net short open interest in TAIEX futures (TX) is lower than both 5 and 20 trading days ago: they are covering shorts, a sign their view is turning.", mkLgFu: "Net short (contracts)",
+      mkPe: "Valuation (P/E)", mkPeN: "10-yr average {0}× (normal range {1}–{2}×). Weighted P/E of Taiwan 50's top {3} stocks ({4} of the ETF).", mkPeHow: "On when P/E is below its 10-year average (less valuation pressure); partly when within half a standard deviation above it.", mkLgPe: "P/E (monthly)", mkLgAvg: "10-yr average",
+      mkEst: "Analyst EPS revisions", mkEstV: "{0} net raised", mkEstN: "FY{0} EPS: {1} analysts raised, {2} cut, {3} estimates (FactSet).", mkEstNa: "Estimates unavailable (relay down).", mkEstHow: "Recent FactSet EPS changes for the same top stocks, weighted by Taiwan 50 weight. On when net raises are ≥ +15% of estimates; off below −15%.", mkEstT: "Per-stock estimates, FY{0}", mkTS: "Stock", mkTW: "Weight", mkTP: "P/E", mkTU: "Raised", mkTD: "Cut", mkTN: "Analysts", mkTE: "Median EPS",
+      mkNote: "Signals from an ETtoday market analysis (Dec 2026). Data: FinMind (TAIEX, margin debt, TAIFEX futures by investor type, P/E), MoneyDJ (Taiwan 50 weights, {0}), FactSet via 鉅亨網 (estimates). Refreshes once a day. The P/E is a proxy for the market and is dominated by TSMC (~60%). An indicator, not investment advice.",
       title: "Buy-In Yield Calculator", sub: "Look up a TW stock or ETF code for its price, dividends, financials and ETF holdings.",
       code: "TW stock / ETF code", codePh: "2330 or 0056", fill: "Fill price & dividend",
       tickIntro: "Fills buy price (latest close) and annual dividend (cash paid in the last 12 months) on both calculator tabs, and loads the Stock detail tab. Data: FinMind.",
@@ -1482,6 +1546,14 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       liqHow: "Score 0–100 = average of the three ratios, each as a share of its rule-of-thumb target (capped at 100%). Red under 50, amber 50–79, green 80+. Chips show the last quarters."
     },
     zh: {
+      mkH: "大盤進場指標", tabMkt: "大盤", mkRefresh: "重新整理", mkIntro: "法人觀察跌勢是否結束的四項指標：融資餘額、外資期貨空單、本益比、企業獲利預估。亮起的越多，越適合開始分批進場。", mkLoading: "正在載入大盤資料…", mkFail: "無法載入大盤資料：{0}", mkStale: "更新失敗，顯示 {0} 儲存的資料。",
+      mkS1: "觀望", mkS2: "訊號分歧", mkS3: "偏多", mkS4: "強烈", mkH1: "觀望", mkH1N: "支持進場的訊號仍少。繼續觀察，保留現金。", mkH2: "訊號分歧", mkH2N: "部分訊號支持進場，部分尚未。小量試單，保留資金等更低價。", mkH3: "偏多", mkH3N: "多數訊號支持進場。分批加碼，不要一次買滿。", mkH4: "強烈進場訊號", mkH4N: "四項訊號同時亮起。仍請分批：訊號亮起時價格仍可能再跌。",
+      mkScore: "4 項中 {0} 項亮起（黃燈 = ½）· 資料至 {1}", mkOn: "亮起", mkPart: "部分", mkOff: "未亮", mkNa: "無資料", mkNaN: "資料不足，無法判斷。", mkSpan: "{0} → {1}",
+      mkMg: "融資餘額", mkMgV: "較高點 {0}", mkMgN: "目前 {0}，高點 {1}（{2}）。自指數低點 {3} 以來：指數 {4}，融資 {5}。", mkMgHow: "融資餘額較一年高點減少 ≥10%，且自指數半年低點以來增幅小於指數反彈幅度時亮起：籌碼已去槓桿、未再過度膨脹。", mkLgIx: "加權指數", mkLgMg: "融資餘額",
+      mkFu: "外資台指期淨空單", mkFuV: "{0} 口", mkFuL: "淨多單 {0} 口", mkFuN: "較 5 個交易日前 {0} · 較 20 日前 {1}（台指期 TX，{2}）。", mkFuHow: "外資台指期（TX）淨空單未平倉口數同時低於 5 日前與 20 日前時亮起：外資回補空單，態度可能轉向。", mkLgFu: "淨空單（口）",
+      mkPe: "本益比", mkPeN: "10 年平均 {0} 倍（常態區間 {1}–{2} 倍）。元大台灣50 前 {3} 大持股加權本益比（占 ETF {4}）。", mkPeHow: "本益比低於 10 年平均時亮起（評價壓力減輕）；高於平均但在半個標準差內為部分。", mkLgPe: "本益比（月）", mkLgAvg: "10 年平均",
+      mkEst: "分析師獲利預估", mkEstV: "淨上修 {0}", mkEstN: "{0} 年 EPS：{1} 位上修、{2} 位下修，共 {3} 筆預估（FactSet）。", mkEstNa: "預估資料無法取得（轉接服務異常）。", mkEstHow: "同一批權值股近期 FactSet EPS 預估調整，依台灣50 權重加權。淨上修 ≥ 預估數 15% 時亮起；低於 −15% 為未亮。", mkEstT: "個股預估（{0} 年）", mkTS: "股票", mkTW: "權重", mkTP: "本益比", mkTU: "上修", mkTD: "下修", mkTN: "分析師", mkTE: "EPS 中位數",
+      mkNote: "指標取自 ETtoday 盤勢分析（2026 年 12 月）。資料：FinMind（加權指數、融資餘額、期交所三大法人期貨、本益比）、MoneyDJ（台灣50 權重，{0}）、FactSet 經鉅亨網（獲利預估）。每日更新一次。本益比為大盤代理指標，台積電占約 6 成。此為參考指標，並非投資建議。",
       title: "加碼殖利率計算機", sub: "輸入台股或 ETF 代號，查看股價、股利、財務與 ETF 持股。",
       code: "台股 / ETF 代號", codePh: "例如 2330 或 0056", fill: "帶入股價與股利",
       tickIntro: "將買進價（最新收盤價）與年股利（近 12 個月現金股利）帶入兩個試算分頁，並載入個股資訊分頁。資料來源：FinMind。",
@@ -1970,10 +2042,10 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   const LOT = 1000;
   const fee = amt => Math.max(FEE_MIN, Math.round(amt * FEE));
   const CODE_RE = /^[0-9A-Z]{4,6}$/;
-  const TABS = ["detail", "financials", "news", "watch", "holdings", "spend"];
+  const TABS = ["detail", "market", "financials", "news", "watch", "holdings", "spend"];
   const PF_SUBS = ["overview", "stocks", "bonds", "overlap", "whatif"];
   const PF_SUB_LABEL = { overview: "subOv", stocks: "subSt", bonds: "subBd", overlap: "subOvl", whatif: "subSim" };
-  const TAB_LABEL = { detail: "tabDetail", financials: "tabFin", news: "tabNews", watch: "tabWatch", holdings: "tabHold", spend: "tabSpend" };
+  const TAB_LABEL = { detail: "tabDetail", market: "tabMkt", financials: "tabFin", news: "tabNews", watch: "tabWatch", holdings: "tabHold", spend: "tabSpend" };
 
   createApp({
     setup() {
@@ -1991,7 +2063,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         document.title = t("title");
       }, { immediate: true });
 
-      // ---- tabs; #detail / #financials / #news / #watch / #holdings / #spend deep-link to a tab ----
+      // ---- tabs; #detail / #market / #financials / #news / #watch / #holdings / #spend deep-link to a tab ----
       let start = location.hash.slice(1).split("/")[0];
       if (!TABS.includes(start)) start = store.get("tab");
       const tab = ref(TABS.includes(start) ? start : "detail");
@@ -3404,6 +3476,105 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           tick.value = { kind: "fail", msg: err.message };
         } finally { loading.value = false; }
       }
+      // ---- Market tab: entry index from 4 signals (margin debt, foreign TX net short, valuation, analyst EPS revisions) ----
+      // raw data cached per Taipei day in localStorage "mkt"; FinMind (TAIEX, margin, TX by investor type, P/E), Worker ?etf=0050 + ?est=
+      const MK_TOP = 10, MK_V = 1;
+      const MK_SEGS = ["mkS1", "mkS2", "mkS3", "mkS4"];
+      const mkData = ref(null), mkErr = ref(null), mkBusy = ref(false);
+      try { const c = JSON.parse(store.get("mkt") || "null"); if (c && c.v === MK_V) mkData.value = c; } catch (e) {}
+      async function mkLoad(force) {
+        if (mkBusy.value) return;
+        const day = iso(new Date(Date.now() + 8 * 36e5));
+        if (!force && mkData.value && mkData.value.day === day) return;
+        mkBusy.value = true; mkErr.value = null;
+        try {
+          const y1 = iso(new Date(Date.now() - 400 * 864e5)), y10 = (new Date().getFullYear() - 10) + "-01-01";
+          const etfP = fetch(NEWS_RELAY + "?" + new URLSearchParams({ etf: "0050" })).then(r => r.json());
+          const [ix, mg, fu, e] = await Promise.all([fm("TaiwanStockPrice", "TAIEX", y1), fm("TaiwanStockTotalMarginPurchaseShortSale", "", y1),
+            fm("TaiwanFuturesInstitutionalInvestors", "TX", y1), etfP]);
+          if (!e || !e.items) throw new Error("Taiwan 50 weights: " + ((e && e.error) || "no data"));
+          const top = e.items.filter(x => /^\d{4}$/.test(x.c) && x.w > 0).sort((a, b) => b.w - a.w).slice(0, MK_TOP).map(x => ({ c: x.c, n: x.n, w: x.w }));
+          const [pers, est] = await Promise.all([
+            Promise.all(top.map(x => fm("TaiwanStockPER", x.c, y10).catch(() => []))),
+            fetch(NEWS_RELAY + "?" + new URLSearchParams({ est: top.map(x => x.c).join(",") })).then(r => r.json()).catch(() => null)]);
+          const per = {};
+          top.forEach((x, i) => { const m = {}, ok = pers[i].filter(r => r.PER > 0); ok.forEach(r => { m[r.date.slice(0, 7)] = r.PER; }); if (ok.length) m.now = ok[ok.length - 1].PER; per[x.c] = m; });
+          const c = { v: MK_V, day, etfDate: e.date, top, per, est: est && est.items || null,
+            ix: ix.map(x => [x.date, x.close]),
+            mg: mg.filter(x => x.name === "MarginPurchaseMoney").map(x => [x.date, x.TodayBalance]),
+            fu: fu.filter(x => x.institutional_investors === "外資").map(x => [x.date, x.short_open_interest_balance_volume - x.long_open_interest_balance_volume]) };
+          if (!c.ix.length || !c.mg.length || !c.fu.length) throw new Error("FinMind returned no data");
+          mkData.value = c; store.set("mkt", JSON.stringify(c));
+        } catch (err) { mkErr.value = err.message; } finally { mkBusy.value = false; }
+      }
+      on(tab, v => { if (v === "market") mkLoad(); }, { immediate: true });
+      // sparkline path in a 300x70 box; lo/hi shared when two series must line up
+      const spark = (vals, lo, hi) => {
+        if (lo == null) { lo = Math.min(...vals); hi = Math.max(...vals); }
+        const k = (hi - lo) || 1, dx = 300 / Math.max(1, vals.length - 1);
+        return vals.map((v, i) => (i ? "L" : "M") + (i * dx).toFixed(1) + " " + (67 - (v - lo) / k * 64).toFixed(1)).join("");
+      };
+      const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v * 100).toFixed(1) + "%";
+      const mk = computed(() => {
+        const c = mkData.value;
+        if (!c) return mkErr.value ? { kind: "fail", msg: mkErr.value } : { kind: "loading" };
+        const lvl = (g, y) => g ? "lg" : y ? "ly" : "lr", stOf = l => l === "lg" ? "mkOn" : l === "ly" ? "mkPart" : "mkOff";
+        const sig = [];
+        // 1. margin debt: ≥10% below its 1-yr peak, and since the index's 6-month low it rose less than the index
+        {
+          const mg = c.mg.slice(-250), ix = c.ix.slice(-250), now = mg[mg.length - 1], ixNow = ix[ix.length - 1];
+          const pk = mg.reduce((a, b) => b[1] > a[1] ? b : a), lo = ix.slice(-120).reduce((a, b) => b[1] < a[1] ? b : a);
+          const mAtLo = (mg.find(x => x[0] >= lo[0]) || now)[1];
+          const dd = now[1] / pk[1] - 1, mUp = now[1] / mAtLo - 1, iUp = ixNow[1] / lo[1] - 1;
+          const cut = dd <= -0.10, calm = mUp <= iUp, l = lvl(cut && calm, (cut || dd <= -0.05) && (calm || cut));
+          const days = mg.map(x => x[0]), ixOn = days.map(d => { let v = null; for (const x of ix) { if (x[0] > d) break; v = x[1]; } return v; }).filter(v => v != null);
+          sig.push({ k: "mkMg", l, st: stOf(l), vs: t("mkMgV", sgn(dd)),
+            n: t("mkMgN", compact(now[1]), compact(pk[1]), pk[0], lo[0], sgn(iUp), sgn(mUp)),
+            paths: [{ c: "ix", lg: "mkLgIx", d: spark(ixOn) }, { c: "mg", lg: "mkLgMg", d: spark(mg.map(x => x[1])) }], span: t("mkSpan", mg[0][0], now[0]) });
+        }
+        // 2. foreign net short in TX (contracts): lower than 5 and 20 trading days ago
+        {
+          const f = c.fu.slice(-250), n = f.length, now = f[n - 1][1], b5 = f[Math.max(0, n - 6)][1], b20 = f[Math.max(0, n - 21)][1];
+          const d5 = now - b5, d20 = now - b20, l = now <= 0 ? "lg" : lvl(d5 < 0 && d20 < 0, d5 < 0 || d20 < 0);
+          const fmtN = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + num(Math.abs(v));
+          sig.push({ k: "mkFu", l, st: stOf(l), vs: now > 0 ? t("mkFuV", num(now)) : t("mkFuL", num(-now)),
+            n: t("mkFuN", fmtN(d5), fmtN(d20), f[n - 1][0]), paths: [{ c: "fu", lg: "mkLgFu", d: spark(f.map(x => x[1])) }], span: t("mkSpan", f[0][0], f[n - 1][0]) });
+        }
+        // 3. valuation: weighted P/E of Taiwan 50's top stocks vs its own 10-yr monthly average
+        const peOf = k => { let sw = 0, s = 0; c.top.forEach(x => { const p = (c.per[x.c] || {})[k]; if (p > 0) { sw += x.w; s += x.w / p; } }); return s ? sw / s : null; };
+        {
+          const months = Object.keys(c.per[c.top[0].c] || {}).filter(k => k !== "now").sort();
+          const ser = months.map(k => peOf(k)).filter(v => v != null), now = peOf("now");
+          if (ser.length > 24 && now) {
+            const avg = ser.reduce((a, b) => a + b, 0) / ser.length, sd = Math.sqrt(ser.reduce((a, b) => a + (b - avg) ** 2, 0) / ser.length);
+            const l = lvl(now < avg, now < avg + sd / 2), lo = Math.min(...ser, now), hi = Math.max(...ser, now);
+            const wTot = c.top.reduce((a, x) => a + x.w, 0);
+            sig.push({ k: "mkPe", l, st: stOf(l), vs: now.toFixed(1) + "×", n: t("mkPeN", avg.toFixed(1), (avg - sd).toFixed(1), (avg + sd).toFixed(1), c.top.length, wTot.toFixed(0) + "%"),
+              paths: [{ c: "avg", lg: "mkLgAvg", d: spark([avg, avg], lo, hi) }, { c: "pe", lg: "mkLgPe", d: spark([...ser, now], lo, hi) }], span: t("mkSpan", months[0], c.day) });
+          } else sig.push({ k: "mkPe", l: "lx", st: "mkNa", vs: "–", n: t("mkNaN") });
+        }
+        // 4. analyst EPS revisions (FactSet via cnyes): next fiscal year from July on, weighted by Taiwan 50 weight
+        const now0 = new Date(), fy = now0.getMonth() >= 6 ? now0.getFullYear() + 1 : now0.getFullYear();
+        let estRows = null;
+        if (c.est) {
+          let U = 0, D = 0, N = 0, u = 0, dn = 0, nn = 0;
+          estRows = c.top.map(x => {
+            const rows = c.est[x.c] || [], r = rows.find(y => y.y === fy) || null;
+            if (r && r.n > 0) { U += x.w * r.up; D += x.w * r.down; N += x.w * r.n; u += r.up; dn += r.down; nn += r.n; }
+            const p = (c.per[x.c] || {}).now;
+            return { c: x.c, n: x.n, w: x.w.toFixed(1) + "%", pe: p ? p.toFixed(1) : "–", up: r ? r.up : "–", down: r ? r.down : "–", num: r ? r.n : "–", med: r ? money(r.med) : "–" };
+          });
+          if (N > 0) {
+            const net = (U - D) / N, l = lvl(net >= 0.15, net > -0.15);
+            sig.push({ k: "mkEst", l, st: stOf(l), vs: t("mkEstV", sgn(net)), n: t("mkEstN", fy, u, dn, nn) });
+          } else sig.push({ k: "mkEst", l: "lx", st: "mkNa", vs: "–", n: t("mkNaN") });
+        } else sig.push({ k: "mkEst", l: "lx", st: "mkNa", vs: "–", n: t("mkEstNa") });
+        const score = sig.reduce((a, s) => a + (s.l === "lg" ? 1 : s.l === "ly" ? 0.5 : 0), 0);
+        const seg = score >= 3.5 ? 3 : score >= 2.5 ? 2 : score >= 1.5 ? 1 : 0;
+        const asOf = [c.ix[c.ix.length - 1][0], c.mg[c.mg.length - 1][0], c.fu[c.fu.length - 1][0]].sort()[0];
+        return { kind: "ok", sig, score, scoreS: String(score).replace(".5", "½"), seg, head: ["mkH1", "mkH2", "mkH3", "mkH4"][seg], hc: ["r", "a", "b", "g"][seg],
+          asOf, day: c.day, etfDate: c.etfDate, fy, estRows, stale: !!mkErr.value };
+      });
       const openWatch = w => { q.value = w.code; tab.value = "detail"; go(); };
 
       return {
@@ -3418,6 +3589,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         ovPool, ovCodes, toggleOv, ovRes, ovPair,
         BL_FQ, bills, blIn, blMsg, blMon, addBill, removeBill, blTot, blRows, blCal,
         SP_CATS, SP_COL, spend, spIn, spMsg, addSpend, removeSpend, spRows, spSum, spCats, spCash, spMan, spBuf, spInc,
+        mk, mkLoad, mkBusy, MK_SEGS,
         hold, pfIn, pfMsg, pfBusy, pfFromWl, pickHold, removeHold, addHold, pfRows, pfTot, pfMix, pfMixK, pfMixShow, sim, simRes, num, simPool, toggleCand, toggleBuy, rkMsg, rkOpen
       };
     }
