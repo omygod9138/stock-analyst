@@ -405,7 +405,9 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .ey-bar i { position: absolute; right: 8px; top: 50%; height: 18px; transform: translateY(-50%); background: currentColor; opacity: .18; border-radius: 3px; max-width: calc(100% - 16px); }
 .ey-bar span { position: relative; font-weight: 600; }
 .eyr { margin-bottom: 18px; }
-.ey-rep { display: block; font-size: 12px; margin-top: 2px; color: var(--accent); text-decoration: none; white-space: nowrap; } .ey-rep:hover { text-decoration: underline; }
+.ey-rep { display: block; font-size: 12px; margin-top: 4px; white-space: nowrap; } .ey-rep a { color: var(--muted); text-decoration: none; } .ey-rep a:hover { text-decoration: underline; }
+.ey-rep button { font: 600 12px inherit; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; } .ey-rep button:disabled { opacity: .5; cursor: default; }
+.ey-inc { margin-top: 22px; } .ey-inc small { display: block; font: 400 11px var(--f-mono); color: var(--muted); } .ey-inc small.up { color: var(--up); }
 .ey-mix { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 4px; min-width: 70px; background: var(--line); }
 .ey-mix i, .ey-leg i { display: block; height: 100%; }
 .ey-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-top: 14px; }
@@ -754,7 +756,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
             <thead><tr><th>{{ t('eyYear') }}</th><th class="ey-paid">{{ t('eyDps') }}</th><th>{{ t('eyFromD') }}</th><th class="ey-x">{{ t('eyFromG') }}</th><th class="ey-x">{{ t('eyFromQ') }}</th><th class="ey-x">{{ t('eyPx') }}</th><th>{{ t('eyTot') }}</th><th class="ey-x">{{ eyr.held ? t('eyMineC') : t('eyLot') }}</th></tr></thead>
             <tbody>
               <tr v-for="x in eyr.rows" :key="x.y" :class="{ partial: x.partial }">
-                <td>{{ x.yS }}<a v-if="x.rep" class="ey-rep" :href="x.rep" target="_blank" rel="noopener" :title="t('eyRepT', x.y)">{{ t('eyRep') }} ↗</a></td>
+                <td>{{ x.yS }}<span class="ey-rep" v-if="x.rep"><button type="button" :disabled="!!eiBusy" @click="readInc(x.y)" :title="t('eyReadT', x.y)">{{ eiBusy && eiBusy.y === x.y ? t('eyReading') : eyr.inc[x.y] ? t('eyReread') : t('eyRead') }}</button> <a :href="x.rep" target="_blank" rel="noopener" :title="t('eyRepT', x.y)">PDF ↗</a></span></td>
                 <td class="ey-paid" :title="x.mixT">{{ x.div }}<small v-if="x.k">{{ t('eyTimes', x.k) }}</small>
                   <span class="ey-mix" v-if="x.dv"><i v-for="sg in x.mix" :key="sg.c" :class="'c-' + sg.c" :style="{ width: sg.w + '%' }"></i></span></td>
                 <td>{{ x.fd }}<small>{{ x.fdY }}</small></td>
@@ -769,6 +771,23 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         </div>
         <p class="hint" style="margin-top:10px">{{ t('eyNote') }}</p>
         <p class="hint" v-if="eyr.hasRep">{{ t('eyRepN') }}</p>
+        <div class="ey-inc" v-if="eiBusy || eiMsg || eyr.incRows.length">
+          <h2>{{ t('eiH') }}</h2>
+          <p class="det-empty" v-if="eiBusy">{{ eiBusy.msg }}</p>
+          <p class="det-empty no" v-if="eiMsg">{{ eiMsg }}</p>
+          <div class="tbl" v-if="eyr.incRows.length">
+            <table class="ey-t">
+              <thead><tr><th>{{ t('eyYear') }}</th><th>{{ t('eiDiv') }}</th><th class="ey-x">{{ t('eiOth') }}</th><th class="ey-x">{{ t('eiExp') }}</th><th>{{ t('eiNii') }}</th><th>{{ t('eiRg') }}</th><th class="ey-x">{{ t('eiUg') }}</th><th>{{ t('eiTot') }}</th><th class="ey-x">{{ t('eiDist') }}</th></tr></thead>
+              <tbody>
+                <tr v-for="x in eyr.incRows" :key="x.y">
+                  <td>{{ x.y }}<small v-if="x.warn" class="up" :title="t('eiWarnT')">{{ t('eiWarn') }}</small><small v-else-if="x.from">{{ t('eiFrom', x.from) }}</small></td>
+                  <td>{{ x.div }}</td><td class="ey-x">{{ x.oth }}</td><td class="ey-x">{{ x.exp }}</td><td><b>{{ x.nii }}</b></td><td :class="x.rgC">{{ x.rg }}</td><td class="ey-x" :class="x.ugC">{{ x.ug }}</td><td :class="x.totC"><b>{{ x.tot }}</b></td><td class="ey-x">{{ x.dist }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" v-if="eyr.incRows.length">{{ t('eiNote') }}</p>
+        </div>
       </div>
       <p class="det-empty" v-if="!etfo || etfo.kind === 'loading'">{{ t('etfLoading', R.code) }}</p>
       <p class="det-empty no" v-else-if="etfo.kind === 'fail'">{{ t('etfFail', etfo.msg) }}</p>
@@ -1378,6 +1397,12 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budDivEdit: "✎ type the yearly dividend you want", budEnterDiv: "Enter the yearly dividend you want", budNeed: "Budget needed", budSharesNeed: "Shares needed",
       budNeedN: "Gets you {0}/yr: {1} shares × {2} (last 12 months' dividend)",
       eyH: "What it earned from its holdings", eyEarn: "Earned from holdings' dividends, {0}", eyEarnN: "NT$ {0} per unit of the {1} it paid out ({2})", eyEarnNa: "Not disclosed",
+      eyRead: "Read report", eyReread: "Read again", eyReading: "Reading…", eyReadT: "Download the {0} audited report and read the fund's NT$ income from it",
+      eiH: "Fund's NT$ income, from its yearly reports", eiDiv: "Dividends received", eiOth: "Interest + lending", eiExp: "Fees", eiNii: "Net income", eiRg: "Realized gains", eiUg: "Unrealized", eiTot: "Total earned", eiDist: "Paid out",
+      eiFrom: "from {0} report", eiWarn: "check PDF", eiWarnT: "Income − fees doesn't match net income: the scan may be misread. Check the PDF.",
+      eiStDl: "Downloading the {0} report…", eiStLoad: "Loading the reader (first time ≈ 15 MB)…", eiStPage: "Looking for the income table: page {0} of {1}…", eiStRead: "Reading page {0}…",
+      eiFail: "Couldn't read the {0} report: {1}",
+      eiNote: "Read by text recognition from the scanned 淨資產價值變動表 in the audited report (each report also gives the year before). Net income = dividends + interest + lending − fees. Total earned = net income + realized gains + change in unrealized gains on holdings. Paid out = 收益分配. Scans can be misread: the PDF link is the source of truth.",
       eyRep: "Annual report", eyRepT: "Audited {0} financial report (PDF, TWSE): full NT$ income statement",
       eyRepN: "Annual report = the fund's audited financial statements filed with TWSE (PDF). Its income statement (損益表) has the fund's total NT$ income for the year: dividend income (股利收入), interest, realized and unrealized gains on its holdings, minus fees.",
       eyAvgTot: "Avg total return ({0} yrs)", eyAvgTotN: "Price change + cash paid out, per year",
@@ -1555,6 +1580,12 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budDivEdit: "✎ 輸入想要的年股利", budEnterDiv: "請輸入想要的年股利", budNeed: "所需預算", budSharesNeed: "所需股數",
       budNeedN: "每年可領 {0}：{1} 股 × {2}（近 12 個月股利）",
       eyH: "成分股帶來多少收益", eyEarn: "{0} 年成分股股利收入", eyEarnN: "每單位 {0}，占配息 {1} 的 {2}", eyEarnNa: "未揭露",
+      eyRead: "讀取財報", eyReread: "重新讀取", eyReading: "讀取中…", eyReadT: "下載 {0} 年查核財報並讀出基金的新台幣收入",
+      eiH: "基金新台幣收入（取自年度財報）", eiDiv: "股利收入", eiOth: "利息 + 借券", eiExp: "費用", eiNii: "淨投資收益", eiRg: "已實現利得", eiUg: "未實現", eiTot: "合計賺得", eiDist: "收益分配",
+      eiFrom: "取自 {0} 年財報", eiWarn: "請核對 PDF", eiWarnT: "收入 − 費用與淨投資收益不符：掃描可能誤讀，請核對 PDF。",
+      eiStDl: "正在下載 {0} 年財報…", eiStLoad: "正在載入讀取工具（首次約 15 MB）…", eiStPage: "尋找損益頁：第 {0} / {1} 頁…", eiStRead: "正在讀取第 {0} 頁…",
+      eiFail: "無法讀取 {0} 年財報：{1}",
+      eiNote: "以文字辨識讀取查核財報中掃描的「淨資產價值變動表」（每份財報也含前一年）。淨投資收益 = 股利 + 利息 + 借券 − 費用。合計賺得 = 淨投資收益 + 已實現利得 + 持股未實現損益變動。收益分配 = 當年配出金額。掃描可能誤讀，請以 PDF 為準。",
       eyRep: "年度財報", eyRepT: "{0} 年經會計師查核的基金財務報告書（PDF，證交所）：完整新台幣損益表",
       eyRepN: "年度財報 = 基金向證交所申報、經會計師查核的財務報告書（PDF）。其中損益表列出基金全年的新台幣收入：股利收入、利息收入、持股已實現與未實現損益，扣除各項費用。",
       eyAvgTot: "平均年總報酬（{0} 年）", eyAvgTotN: "價差 + 配息，每年平均",
@@ -1845,6 +1876,58 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     return j.items;
   }
   const repUrl = file => NEWS_RELAY + "?" + new URLSearchParams({ etfpdf: file });
+  // Read a yearly fund report: the PDFs are scanned images, so render pages with pdf.js and OCR them with tesseract.js
+  // (both loaded only when asked). Find the 淨資產價值變動表 page (has 收入合計 / 淨投資收益), then read its lines:
+  // each line = label + this year's NT$ amount + % + last year's amount + %.
+  const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+  let ocrW = null;
+  async function ocrWorker() {
+    if (!ocrW) { const T = await import("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js"); ocrW = (T.default || T).createWorker("chi_tra"); }
+    return ocrW;
+  }
+  const INC_KEYS = [["div", /現金股利|股利收入/], ["lend", /借券收入/], ["int", /利息收入/], ["incTot", /收入合計/], ["expTot", /費用合計/],
+    ["nii", /淨投資收益|淨投資損益/], ["rg", /已實現/], ["ug", /未實現/], ["dist", /收益分配|已發放收益|分配收益/]];
+  function parseIncome(text) {
+    const cur = {}, prev = {};
+    let carry = "";
+    text.split("\n").forEach(line => {
+      // amounts: whitespace/| separated tokens of digits with , or . (OCR swaps them), 5+ digits; (x) = negative; skip % columns
+      const ams = line.split(/[\s|]+/).map(tk => tk.replace(/^[_“”"'。,]+|[_“”"'。]+$/g, "")).filter(tk => /^\(?_*\$?\d[\d,.]*\)?$/.test(tk) && !/^\(?\d{1,3}\.\d{2}\)?$/.test(tk))
+        .map(tk => ({ neg: tk[0] === "(", d: tk.replace(/\D/g, "") })).filter(x => x.d.length >= 5).map(x => (x.neg ? -1 : 1) * +x.d);
+      const lab = (carry + line.split(/[\d$(]/)[0]).replace(/\s/g, "");
+      if (!ams.length) { carry = /[一-鿿]/.test(lab) && lab.length < 40 ? lab : ""; return; }
+      carry = "";
+      const k = INC_KEYS.find(([, re]) => re.test(lab));
+      if (!k) return;
+      const key = k[0];
+      if (key === "ug" || !(key in cur)) { cur[key] = (key === "ug" ? cur[key] || 0 : 0) + ams[0]; if (ams[1] != null) prev[key] = (key === "ug" ? prev[key] || 0 : 0) + ams[1]; }
+    });
+    return { cur, prev };
+  }
+  async function readReport(file, onStep) {
+    onStep("dl");
+    const r = await fetch(NEWS_RELAY + "?" + new URLSearchParams({ etfpdf: file, raw: 1 }));
+    if (!r.ok) { let m = "HTTP " + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+    const buf = await r.arrayBuffer();
+    onStep("load");
+    const lib = await import(PDFJS + "pdf.min.mjs");
+    lib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
+    const doc = await lib.getDocument({ data: buf }).promise, w = await ocrWorker();
+    const shot = async (p, scale) => {
+      const pg = await doc.getPage(p), v = pg.getViewport({ scale }), c = document.createElement("canvas");
+      c.width = v.width; c.height = v.height;
+      await pg.render({ canvasContext: c.getContext("2d"), viewport: v }).promise;
+      return (await w.recognize(c)).data.text;
+    };
+    for (let p = 3; p <= Math.min(doc.numPages, 16); p++) {
+      onStep("page", p, doc.numPages);
+      if (!/收入合計|淨投資收益|淨投資損益/.test((await shot(p, 1.5)).replace(/\s/g, ""))) continue;
+      onStep("read", p);
+      const out = parseIncome(await shot(p, 2.5));
+      if (out.cur.nii != null || out.cur.div != null) return { ...out, page: p };
+    }
+    throw new Error("no income table found");
+  }
   async function etfOf(code) {
     if (!NEWS_RELAY) throw new Error("no relay");
     const r = await fetch(NEWS_RELAY + "?" + new URLSearchParams({ etf: code }));
@@ -2172,6 +2255,24 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         catch (err) { next = { code: r.code, kind: "fail", msg: err.message }; }
         if (R.value && R.value.code === r.code) erp.value = next;
       }, { immediate: true });
+      // fund income read from yearly reports, cached per ETF in localStorage etfInc: { code: { year: { div, lend, int, ..., from } } }
+      let inc0 = {}; try { inc0 = JSON.parse(store.get("etfInc") || "{}") || {}; } catch (e) {}
+      const einc = ref(inc0), eiBusy = ref(null), eiMsg = ref("");
+      const readInc = async y => {
+        const r = R.value, rf = erp.value && erp.value.kind === "ok" ? erp.value.items.find(x => x.y === y) : null;
+        if (!r || !rf || eiBusy.value) return;
+        eiMsg.value = "";
+        const step = (k, a, b) => { eiBusy.value = { y, msg: k === "dl" ? t("eiStDl", y) : k === "load" ? t("eiStLoad") : k === "page" ? t("eiStPage", a, b) : t("eiStRead", a) }; };
+        try {
+          const out = await readReport(rf.file, step);
+          const all = { ...einc.value }, mine = { ...(all[r.code] || {}) };
+          mine[y] = { ...out.cur, from: y };
+          if (Object.keys(out.prev).length && (!mine[y - 1] || mine[y - 1].from !== y - 1)) mine[y - 1] = { ...out.prev, from: y };
+          all[r.code] = mine; einc.value = all;
+          try { store.set("etfInc", JSON.stringify(all)); } catch (e) {}
+        } catch (err) { eiMsg.value = t("eiFail", y, err.message); }
+        eiBusy.value = null;
+      };
       const eyr = computed(() => {
         const r = R.value;
         if (!r || !isEtf.value || !r.ends) return null;
@@ -2211,7 +2312,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         const full = rows.filter(x => x.full), n = full.length || 1;
         const avgTot = full.reduce((a, x) => a + x.tv, 0) / n;
         const lastF = full[0], kr = full.find(x => x.has) || rows.find(x => x.has);
-        return { rows, hasRep: rows.some(x => x.rep), src, srcMsg: ev && ev.msg, n: full.length, held: held ? num(held) : "", avgTot: full.length ? signed(avgTot, v => pct(v)) : "–", avgC: dir(avgTot),
+        const big = v => v == null ? "–" : lang.value === "zh" ? (v / 1e8).toLocaleString("zh-TW", { maximumFractionDigits: 1 }) + " 億" : "NT$" + (v / 1e9).toLocaleString("en", { maximumFractionDigits: 2 }) + "B";
+        const I = einc.value[r.code] || {}, incRows = Object.keys(I).map(Number).sort((a, b) => b - a).map(y => {
+          const x = I[y], oth = (x.int || 0) + (x.lend || 0), nii = x.nii != null ? x.nii : null;
+          const calc = x.incTot != null && x.expTot != null ? x.incTot - x.expTot : null;
+          const warn = nii != null && calc != null && Math.abs(calc - nii) > Math.max(1e6, Math.abs(nii) * 0.002);
+          const tot = nii != null ? nii + (x.rg || 0) + (x.ug || 0) : null;
+          return { y, from: x.from !== y ? x.from : 0, warn, div: big(x.div), oth: big(oth || null), exp: big(x.expTot), nii: big(nii),
+            rg: big(x.rg), rgC: x.rg != null ? dir(x.rg) : "", ug: big(x.ug), ugC: x.ug != null ? dir(x.ug) : "", tot: big(tot), totC: tot != null ? dir(tot) : "", dist: big(x.dist != null ? Math.abs(x.dist) : null) };
+        });
+        return { rows, incRows, inc: I, hasRep: rows.some(x => x.rep), src, srcMsg: ev && ev.msg, n: full.length, held: held ? num(held) : "", avgTot: full.length ? signed(avgTot, v => pct(v)) : "–", avgC: dir(avgTot),
           lastY: lastF ? lastF.y : "", mineLast: lastF ? num(Math.round(lastF.dv * held)) : "–",
           kY: kr ? kr.yS : (lastF ? lastF.y : ""), kEarn: kr ? pct(kr.d / kr.st) : (src === "ok" ? t("eyEarnNa") : "…"),
           kEarnN: kr ? t("eyEarnN", nt(kr.d), nt(kr.dv), pct(kr.dv ? kr.d / kr.dv : 0)) : "" };
@@ -3269,7 +3379,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       return {
         TABS, TAB_LABEL, lang, t, plural, money, pct, tab, moveTab,
         PF_SUBS, PF_SUB_LABEL, pfSub, moveSub,
-        etf, etfo, isEtf, etfSort, openCode, eyr, edv,
+        etf, etfo, isEtf, etfSort, openCode, eyr, edv, eiBusy, eiMsg, readInc,
         q, loading, tick, tickParts, go,
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
         watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr, rc, rcHover, rcTip, rcMove, RC_LO, RC_HI, ts, tsp, compact, held,
