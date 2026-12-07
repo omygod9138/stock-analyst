@@ -19,12 +19,17 @@
 //   -> { code, issuer, items: [{ y, file }] }   (y = year the report covers; file = annual (Q4) report file name)
 //   GET https://<your-worker>.workers.dev/?etfpdf=2025_04_A00005_D95.pdf  -> 302 to that report's PDF
 //   add &raw=1 to get the PDF bytes themselves (with CORS), so the page can read the report
+// And FactSet analyst EPS estimates per stock (鉅亨網 預估 page, no CORS), up to 20 codes:
+//   GET https://<your-worker>.workers.dev/?est=2330,2454
+//   -> { at, items: { "2330": [{ y, med, up, down, n, d }] } }   (y = financial year, med = median EPS,
+//   up / down = analysts who raised / cut their estimate recently, n = analysts, d = date of the latest estimate)
 const FEED = "https://api.cnyes.com/media/api/v1/newslist/TWS:{code}:STOCK/symbolNews";
 const MIS = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp";
 const FC = "https://www.fundclear.com.tw/api/etf/dividend/query-dividend";
 const FCP = "https://www.fundclear.com.tw/api/etf/product/query";
 const DOC = "https://doc.twse.com.tw/server-java/t57sb01";
 const MDJ = "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfId={code}.TW";
+const EST = "https://marketinfo.api.cnyes.com/mi/api/v1/financialIndicator/estimateProfit/TWS:{code}:STOCK?type=eps";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
 
 export default {
@@ -32,6 +37,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const u0 = new URL(req.url);
     if (u0.searchParams.has("quote")) return quote((u0.searchParams.get("quote") || "").toUpperCase());
+    if (u0.searchParams.has("est")) return est(u0.searchParams.get("est") || "", ctx, u0.origin);
     if (u0.searchParams.has("etfrep")) return etfRep((u0.searchParams.get("etfrep") || "").toUpperCase(), ctx, u0.origin);
     if (u0.searchParams.has("etfpdf")) return etfPdf(u0.searchParams.get("etfpdf") || "", u0.searchParams.has("raw"), ctx, u0.origin);
     if (u0.searchParams.has("etfdiv")) return etfDiv((u0.searchParams.get("etfdiv") || "").toUpperCase(), ctx, u0.origin);
@@ -109,6 +115,27 @@ async function etf(code, env, ctx, origin) {
 }
 
 // TDCC's ETF payout list (the 配息資訊 search on fundclear.com.tw/etf/dividend): one POST, every payout since 2020
+async function est(list, ctx, origin) {
+  const codes = [...new Set(list.toUpperCase().split(",").map(c => c.trim()).filter(c => /^[0-9]{4,6}[A-Z]?$/.test(c)))].slice(0, 20).sort();
+  if (!codes.length) return json({ error: "bad code" }, 400);
+  const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request(origin + "/?est=" + codes.join(","));
+  const hit = cache && await cache.match(key);
+  if (hit) return hit;
+  const items = {};
+  await Promise.all(codes.map(async c => {
+    try {
+      const r = await fetch(EST.replace("{code}", c), { headers: { "user-agent": "Mozilla/5.0", origin: "https://www.cnyes.com", referer: "https://www.cnyes.com/" } });
+      if (!r.ok) return;
+      const j = await r.json();
+      items[c] = (j.data || []).map(x => ({ y: x.financialYear, med: x.feMedian, up: x.feUp || 0, down: x.feDown || 0, n: x.numEst || 0, d: x.rateDate || "" }))
+        .sort((a, b) => a.y - b.y);
+    } catch (e) { /* skip this code */ }
+  }));
+  const res = json({ at: new Date().toISOString(), items }, 200, { "cache-control": "public, max-age=21600" });
+  if (cache && ctx && Object.keys(items).length) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 async function etfDiv(code, ctx, origin) {
   if (!/^[0-9]{4,6}[A-Z]?$/.test(code)) return json({ error: "bad code" }, 400);
   const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request(origin + "/?etfdiv=" + code);
