@@ -18,6 +18,7 @@
 //   GET https://<your-worker>.workers.dev/?etfrep=0056
 //   -> { code, issuer, items: [{ y, file }] }   (y = year the report covers; file = annual (Q4) report file name)
 //   GET https://<your-worker>.workers.dev/?etfpdf=2025_04_A00005_D95.pdf  -> 302 to that report's PDF
+//   add &raw=1 to get the PDF bytes themselves (with CORS), so the page can read the report
 const FEED = "https://api.cnyes.com/media/api/v1/newslist/TWS:{code}:STOCK/symbolNews";
 const MIS = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp";
 const FC = "https://www.fundclear.com.tw/api/etf/dividend/query-dividend";
@@ -32,7 +33,7 @@ export default {
     const u0 = new URL(req.url);
     if (u0.searchParams.has("quote")) return quote((u0.searchParams.get("quote") || "").toUpperCase());
     if (u0.searchParams.has("etfrep")) return etfRep((u0.searchParams.get("etfrep") || "").toUpperCase(), ctx, u0.origin);
-    if (u0.searchParams.has("etfpdf")) return etfPdf(u0.searchParams.get("etfpdf") || "");
+    if (u0.searchParams.has("etfpdf")) return etfPdf(u0.searchParams.get("etfpdf") || "", u0.searchParams.has("raw"), ctx, u0.origin);
     if (u0.searchParams.has("etfdiv")) return etfDiv((u0.searchParams.get("etfdiv") || "").toUpperCase(), ctx, u0.origin);
     if (u0.searchParams.has("etf")) return etf((u0.searchParams.get("etf") || "").toUpperCase(), env, ctx, u0.origin);
     const u = u0, code = (u.searchParams.get("code") || "").toUpperCase(), page = Math.max(1, Math.min(50, +u.searchParams.get("page") || 1));
@@ -173,11 +174,22 @@ async function etfRep(code, ctx, origin) {
 }
 
 // doc.twse.com.tw hands out a fresh copy at /pdf/<name>_<date>_<time>.pdf; send the browser straight there
-async function etfPdf(file) {
+async function etfPdf(file, raw, ctx, origin) {
   const m = file.match(/^(\d{4}_\d{2}_(A\d{5})_D\d+\.(?:pdf|zip))$/i);
   if (!m) return json({ error: "bad file" }, 400);
+  const cache = raw && typeof caches !== "undefined" ? caches.default : null, key = new Request(origin + "/?etfpdf=" + m[1] + "&raw=1");
+  const hit = cache && await cache.match(key);
+  if (hit) return hit;
   const r = await fetch(DOC + "?step=9&colorchg=1&kind=D&co_id=" + m[2] + "&filename=" + m[1], { headers: { "user-agent": "Mozilla/5.0" } });
   const h = new TextDecoder("latin1").decode(await r.arrayBuffer()), lm = h.match(/href='(\/pdf\/[^']+)'/);
+  if (raw) {
+    if (!lm) return json({ error: "no report " + m[1] }, 404);
+    const pr = await fetch("https://doc.twse.com.tw" + lm[1], { headers: { "user-agent": "Mozilla/5.0" } });
+    if (!pr.ok) return json({ error: "twse pdf HTTP " + pr.status }, 502);
+    const res = new Response(pr.body, { headers: { "content-type": "application/pdf", "cache-control": "public, max-age=2592000", ...CORS } });
+    if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  }
   if (!lm) return new Response(null, { status: 302, headers: { location: DOC + "?step=1&colorchg=1&co_id=" + m[2] + "&year=" + (+file.slice(0, 4) - 1911) + "&mtype=D", ...CORS } });
   return new Response(null, { status: 302, headers: { location: "https://doc.twse.com.tw" + lm[1], ...CORS } });
 }
