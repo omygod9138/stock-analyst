@@ -463,6 +463,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .rc-track span:first-child { border-radius: 6px 0 0 6px; } .rc-track span:nth-child(3) { border-radius: 0 6px 6px 0; }
 .rc-track span.on { background: var(--hc, var(--fg)); color: var(--panel); font-weight: 600; } .rc-track span.on.half { opacity: .6; }
 .rc-hero { --hc: var(--muted); } .rc-hero.hc-g { --hc: var(--accent); } .rc-hero.hc-b { --hc: var(--bond); } .rc-hero.hc-a { --hc: var(--mark-buy); } .rc-hero.hc-r { --hc: var(--up); }
+.rc-fgn { margin: -6px 0 0; font-size: .85rem; font-family: var(--f-body); color: var(--muted); } .rc-fgn.big { color: var(--fg); font-weight: 500; }
 .rc-odd { margin: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--up); background: color-mix(in srgb, var(--up) 7%, transparent); font-size: .9rem; }
 .rc-more { margin-top: 10px; } .rc-more summary { cursor: pointer; color: var(--accent); font-weight: 500; padding: 6px 0; }
 @media (max-width: 560px) { .rc-meter { grid-template-columns: 1fr; gap: 4px; } }
@@ -559,7 +560,13 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
             <div class="rc-track"><span :class="{ on: rc.biz < 0, half: rc.biz === -1 }">{{ t('mBizDown') }}</span><span :class="{ on: rc.biz === 0 }">{{ t('mBizFlat') }}</span><span :class="{ on: rc.biz > 0, half: rc.biz === 1 }">{{ t('mBizUp') }}</span></div>
             <span class="rc-mv2">{{ t('mBizN', rc.score, rc.dipN) }}</span>
           </div>
-          <p class="rc-odd" v-if="rc.unusual">⚠ {{ t('mOdd', rc.mvV, rc.mvP) }}</p>
+          <div class="rc-meter" v-if="rc.fg">
+            <span class="rc-ml">{{ t('mFg') }}</span>
+            <div class="rc-track"><span :class="{ on: rc.fgSeg === 0 }">{{ t('mFgDn') }}</span><span :class="{ on: rc.fgSeg === 1 }">{{ t('mFgFlat') }}</span><span :class="{ on: rc.fgSeg === 2 }">{{ t('mFgUp') }}</span></div>
+            <span class="rc-mv2">{{ rc.fgS }}</span>
+          </div>
+          <p class="rc-fgn" v-if="rc.fg" :class="{ big: rc.fgBig }">{{ rc.fgN }}</p>
+          <p class="rc-odd" v-if="rc.mvVon || rc.mvPon">⚠ {{ t('mOdd', rc.mvV, rc.mvP) }}</p>
         </div>
         <figure class="rc-chart" v-if="rc.pts">
           <svg viewBox="0 0 600 220" role="img" :aria-label="t('rcChartA', RC_LO, RC_HI)" @pointermove="rcMove" @pointerleave="rcHover = null">
@@ -1354,11 +1361,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       hdCycDown: "Cyclical dip", hdCycDownN: "The price is down but the business is holding up, so the yield looks real. Buy zone (6% yield = {1}).",
       hdWarn: "Dip with a warning", hdWarnN: "One weakness sign: the dividend may be cut. Buy in steps, using the predicted dividend.",
       hdDecline: "Real decline", hdDeclineN: "The business is shrinking: the dividend will likely be cut, so today's yield overstates it. Wait.",
+      hdBandOdd: "Unusual rally inside your band", hdBandOddN: "Still in your band, but the rise is unusually fast, heavy or foreign-driven. Things may be different this time: if it reaches your sell line ({0}), sell in steps, not all at once.",
       hdBand: "Inside your band", hdBandN: "Normal range, nothing to do (consider selling above {0}, buying below {1}).", hdBandWeak: "In band, business weakening", hdBandWeakN: "The price is normal but weakness signs are showing; don't add yet.",
       hdBandGrow: "In band, business growing", hdBandGrowN: "The price is normal and the business is growing: a good one to hold.", hdNoDiv: "No dividend lately", hdNoDivN: "No cash dividend in the last 12 months, so the yield band doesn't apply.",
       mPrice: "Price", mBiz: "Business", mPxDown: "Cheap (>{0}%)", mPxBand: "Normal {0}–{1}%", mPxUp: "Pricey (<{0}%)", mYield: "yield {0}",
       mBizDown: "Shrinking", mBizFlat: "Steady", mBizUp: "Growing", mBizN: "growth signals {0}/3 · weak {1}/3", mOdd: "Unusual move: volume {0} of normal, price {1} in 3 months. Things may be different this time.",
       rcWhy: "Why? Show the signals",
+      mFg: "Foreign", mFgDn: "Selling", mFgFlat: "Neutral", mFgUp: "Buying", mFgV: "{0} held · {1}pp in 3 mo",
+      fgUpBig: "Foreign investors added 5+ points in 3 months while the price rose. In the backtest, selling into this lost to holding (median −12%): they may know something. Observe before selling.",
+      fgDnBig: "Foreign investors sold 3+ points in 3 months into this drop. In the backtest that often marked capitulation: 3-year returns were better (median +89% vs +35%).",
+      fgUp: "Foreign investors are accumulating (+2 points or more in 3 months).", fgDn: "Foreign investors are reducing (−2 points or more in 3 months).", fgFlat: "Foreign holding is roughly unchanged over 3 months.",
       dipH: "Dip check: cheap or a value trap?", dipRev: "Revenue, last 12 mo YoY", dipRevN: "Weak under −10%", dipOp: "Operating profit, last 4 qtrs YoY", dipEps: "EPS, last 4 qtrs YoY", dipOpN: "Weak under −20%",
       dipPay: "Payout (dividend ÷ last 4 qtrs EPS)", dipPayN: "Weak over 100%: paying more than it earns", dipLoss: "Last 4 quarters are a loss", dipLossS: "loss", dipWeak: "weak", dipOk: "ok",
       dipPredN: "Last 4 qtrs EPS × usual payout; last 12 months paid {0}", dipOn: "{0} of 3 weakness signals: the dividend may be cut.", dipOff: "No weakness signals: the yield looks real.",
@@ -1537,11 +1549,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       hdCycDown: "景氣循環下跌", hdCycDownN: "股價跌了，但公司基本面穩，殖利率是真的。進入買進區（殖利率 6% = {1}）。",
       hdWarn: "下跌但有警訊", hdWarnN: "出現 1 個轉弱訊號：股利可能被砍。用預估股利分批買進。",
       hdDecline: "真衰退", hdDeclineN: "公司在萎縮：股利很可能被砍，現在的殖利率被高估。先等。",
+      hdBandOdd: "區間內的異常漲勢", hdBandOddN: "仍在你的區間內，但漲得異常快、量異常大或由外資推動。這次可能不一樣：若到賣出線（{0}），請分批賣，不要一次賣光。",
       hdBand: "在區間內", hdBandN: "正常範圍，不用動作（高於 {0} 考慮賣，低於 {1} 考慮買）。", hdBandWeak: "在區間內，但基本面轉弱", hdBandWeakN: "價格正常，但出現轉弱訊號；先別加碼。",
       hdBandGrow: "在區間內，基本面成長", hdBandGrowN: "價格正常且公司在成長：適合續抱。", hdNoDiv: "近期沒有配息", hdNoDivN: "近 12 個月沒有現金股利，殖利率區間不適用。",
       mPrice: "股價", mBiz: "基本面", mPxDown: "便宜（>{0}%）", mPxBand: "正常 {0}–{1}%", mPxUp: "偏貴（<{0}%）", mYield: "殖利率 {0}",
       mBizDown: "萎縮", mBizFlat: "持平", mBizUp: "成長", mBizN: "成長 {0}/3 · 轉弱 {1}/3", mOdd: "異常量價：成交量為平常的 {0}，近 3 個月股價 {1}。這次可能不一樣。",
       rcWhy: "為什麼？顯示各項訊號",
+      mFg: "外資", mFgDn: "賣超", mFgFlat: "持平", mFgUp: "買超", mFgV: "持股 {0} · 3 個月 {1} 個百分點",
+      fgUpBig: "股價上漲期間，外資 3 個月內加碼 5 個百分點以上。回測中這時賣出輸給續抱（中位數 −12%）：外資可能知道些什麼。先觀察再賣。",
+      fgDnBig: "這波下跌中外資 3 個月內減碼 3 個百分點以上。回測中這常是恐慌賣壓尾聲：3 年報酬反而較好（中位數 +89% vs +35%）。",
+      fgUp: "外資在加碼（3 個月 +2 個百分點以上）。", fgDn: "外資在減碼（3 個月 −2 個百分點以上）。", fgFlat: "外資持股 3 個月內大致持平。",
       dipH: "跌勢檢查：便宜還是價值陷阱？", dipRev: "近 12 個月營收年增", dipRevN: "低於 −10% 為轉弱", dipOp: "近 4 季營業利益年增", dipEps: "近 4 季 EPS 年增", dipOpN: "低於 −20% 為轉弱",
       dipPay: "配發率（股利 ÷ 近 4 季 EPS）", dipPayN: "超過 100% 為轉弱：配得比賺得多", dipLoss: "近 4 季虧損", dipLossS: "虧損", dipWeak: "轉弱", dipOk: "正常",
       dipPredN: "近 4 季 EPS × 慣常配發率；近 12 個月實配 {0}", dipOn: "3 個轉弱訊號亮 {0} 個：股利可能被砍。", dipOff: "沒有轉弱訊號：殖利率看起來是真的。",
@@ -1803,11 +1820,12 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 
   // financial statements: FinMind gives single-quarter income values; a year counts once all 4 quarters are in
   async function finLookup(code) {
-    const [is, bs, cf, mr] = await Promise.all([
+    const [is, bs, cf, mr, sh] = await Promise.all([
       fm("TaiwanStockFinancialStatements", code, (new Date().getFullYear() - 6) + "-01-01"),
       fm("TaiwanStockBalanceSheet", code, iso(new Date(Date.now() - 550 * 864e5))),
       fm("TaiwanStockCashFlowsStatement", code, (new Date().getFullYear() - 6) + "-01-01").catch(() => []),  // year-to-date cumulative
-      fm("TaiwanStockMonthRevenue", code, iso(new Date(Date.now() - 820 * 864e5))).catch(() => [])  // Rally check: 12-month revenue YoY
+      fm("TaiwanStockMonthRevenue", code, iso(new Date(Date.now() - 820 * 864e5))).catch(() => []),  // Rally check: 12-month revenue YoY
+      fm("TaiwanStockShareholding", code, iso(new Date(Date.now() - 400 * 864e5))).catch(() => [])  // Rally check: foreign holding %
     ]);
     const byDate = rows => { const o = {}; rows.forEach(x => { (o[x.date] = o[x.date] || {})[x.type] = x.value; }); return o; };
     const q = byDate(is), dates = Object.keys(q).sort();
@@ -1826,6 +1844,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       bs: bd ? { date: bd, ...b[bd] } : null,
       bsAll: bds.map(d => ({ date: d, ...b[d] })),
       q, dates, cf: byDate(cf),
+      fx: sh.filter(x => x.ForeignInvestmentSharesRatio > 0).map(x => ({ d: x.date, r: x.ForeignInvestmentSharesRatio })),
       rev: mr.map(x => ({ ym: x.revenue_year * 12 + x.revenue_month - 1, v: x.revenue })).sort((a, b) => a.ym - b.ym)
     };
   }
@@ -2567,7 +2586,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         // (median −5% vs hold, 31% lost >30%); waiting 6 months cut the >30% losses to 23% and the median to 0%.
         const mv = r.move || {};
         o.mvV = mv.v != null ? mv.v.toFixed(1) + "×" : "–"; o.mvP = mv.p3 != null ? signed(mv.p3 * 100, x => x.toFixed(0)) + "%" : "–";
-        o.mvVon = mv.v != null && mv.v >= 2; o.mvPon = mv.p3 != null && mv.p3 >= 0.30;
+        o.mvP0 = mv.p3 || 0; o.mvVon = mv.v != null && mv.v >= 2; o.mvPon = mv.p3 != null && mv.p3 >= 0.30;
         o.unusual = o.mvVon || o.mvPon;
         // growth signals need the earnings + revenue data (loaded with the Financials data)
         if (!f || f.code !== r.code || f.kind === "loading") { o.kind = "loading"; return o; }
@@ -2601,6 +2620,17 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         o.payout = e4 > 0 && r.div > 0 ? r.div / e4 : null;
         o.payS = o.payout == null ? "–" : pct(o.payout);
         o.payN = o.payout == null ? t("rcNoData") : t(o.payout < 0.7 ? "rcPayLo" : "rcPayHi");
+        // foreign investors (2026-12-07): holding % now vs ~3 months (63 trading days) ago, in percentage points.
+        // Backtest: rally sells with foreign +5pp in 3 mo lost to holding (median −12%, 27% big misses vs 13%);
+        // dip buys after foreign −3pp in 3 mo did better (3-yr return median +89% vs +35%): foreign selling marked capitulation.
+        const fx = D.fx || [];
+        o.fg = fx.length > 64 ? { now: fx[fx.length - 1].r, d3: fx[fx.length - 1].r - fx[fx.length - 64].r, d12: fx.length > 240 ? fx[fx.length - 1].r - fx[Math.max(0, fx.length - 250)].r : null, date: fx[fx.length - 1].d } : null;
+        o.fgSeg = !o.fg ? -1 : o.fg.d3 <= -2 ? 0 : o.fg.d3 >= 2 ? 2 : 1;
+        const fgUpBig = !!o.fg && o.zone !== "rcZoneLo" && o.fg.d3 >= 5, fgDnBig = !!o.fg && o.zone === "rcZoneLo" && o.fg.d3 <= -3;
+        o.fgBig = fgUpBig || fgDnBig;
+        if (fgUpBig) o.unusual = true;
+        o.fgS = o.fg ? t("mFgV", o.fg.now.toFixed(1) + "%", signed(o.fg.d3, x => x.toFixed(1))) : "–";
+        o.fgN = !o.fg ? t("rcNoData") : fgUpBig ? t("fgUpBig") : fgDnBig ? t("fgDnBig") : o.fg.d3 >= 2 ? t("fgUp") : o.fg.d3 <= -2 ? t("fgDn") : t("fgFlat");
         // Dip check (buy side): weakness that predicted a dividend cut within ~14 months in the backtest (68 buys at 6%+ after
         // a 15%+ fall): payout >100% or a loss → 80% cut (vs 47% overall), revenue 12-mo < −10% → 58%, op. profit 4-qtr < −20% → 56%
         const lossy = !(e4 > 0) || (r.div > 0 && r.div / e4 > 1);
@@ -2617,8 +2647,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         o.pxSeg = { down: 0, band: 1, up: 2, none: -1 }[zone];
         o.head = zone === "up" ? (o.biz >= 2 ? "hdGrowth" : o.biz === 1 ? "hdMaybe" : o.unusual ? "hdOdd" : o.biz <= -1 ? "hdUpWeak" : "hdCycUp")
           : zone === "down" ? (o.biz <= -2 ? "hdDecline" : o.biz === -1 ? "hdWarn" : "hdCycDown")
-          : zone === "band" ? (o.biz <= -1 ? "hdBandWeak" : o.biz >= 1 ? "hdBandGrow" : "hdBand") : "hdNoDiv";
-        o.headC = { hdGrowth: "g", hdMaybe: "a", hdOdd: "a", hdCycUp: "b", hdUpWeak: "b", hdDecline: "r", hdWarn: "a", hdCycDown: "b", hdBandWeak: "a", hdBandGrow: "g", hdBand: "n", hdNoDiv: "n" }[o.head];
+          : zone === "band" ? (o.unusual && (o.mvP0 > 0 || fgUpBig) ? "hdBandOdd" : o.biz <= -1 ? "hdBandWeak" : o.biz >= 1 ? "hdBandGrow" : "hdBand") : "hdNoDiv";
+        o.headC = { hdGrowth: "g", hdMaybe: "a", hdOdd: "a", hdCycUp: "b", hdUpWeak: "b", hdDecline: "r", hdWarn: "a", hdCycDown: "b", hdBandWeak: "a", hdBandGrow: "g", hdBand: "n", hdBandOdd: "a", hdNoDiv: "n" }[o.head];
         o.v = o.score === 3 ? "rcV3" : o.score === 2 ? "rcV2" : "rcV01";
         o.vl = o.score === 3 ? "lg" : o.score === 2 ? "ly" : "lx";
         o.kind = "ok";
