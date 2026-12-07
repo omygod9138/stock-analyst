@@ -398,6 +398,14 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .etf-d small { display: block; font-size: 11px; opacity: .8; }
 .etf-w i { position: absolute; right: 8px; top: 50%; height: 18px; transform: translateY(-50%); background: var(--accent); opacity: .16; border-radius: 3px; max-width: calc(100% - 16px); }
 .etf-w span { position: relative; }
+.ey-t td, .ey-t th { text-align: right; white-space: nowrap; } .ey-t td:first-child, .ey-t th:first-child { text-align: left; }
+.ey-t small { display: block; color: var(--muted); font: 400 11px var(--f-mono); }
+.ey-t tr.partial td { color: var(--muted); }
+.ey-bar { position: relative; min-width: 90px; }
+.ey-bar i { position: absolute; right: 8px; top: 50%; height: 18px; transform: translateY(-50%); background: currentColor; opacity: .18; border-radius: 3px; max-width: calc(100% - 16px); }
+.ey-bar span { position: relative; font-weight: 600; }
+.eyr { margin-bottom: 18px; }
+@media (max-width: 520px) { .ey-t .ey-px { display: none; } .ey-t td, .ey-t th { padding: 8px 3px; font-size: 12px; } .ey-t th { letter-spacing: 0; } .ey-bar { min-width: 0; } .ey-bar i { right: 2px; max-width: calc(100% - 4px); } }
 .etf-t tr.out td { opacity: .6; } .etf-t tr.out .etf-nm { text-decoration: line-through; }
 @media (max-width: 520px) { .etf-t .etf-sh { display: none; } .etf-t td, .etf-t th { padding: 8px 4px; } .etf-w { min-width: 60px; } .etf-t td { font-size: 13px; } }
 /* financials: yearly net income columns, liabilities/equity meter */
@@ -725,6 +733,30 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
   <section class="panel" id="pane-financials" role="tabpanel" aria-labelledby="tab-financials" aria-live="polite" :hidden="tab !== 'financials'">
     <p class="det-empty" v-if="!R">{{ t('finEmpty') }}</p>
     <template v-else-if="isEtf">
+      <div class="det eyr" v-if="eyr">
+        <div class="det-head"><span class="det-name">{{ t('eyH') }}</span><span class="det-sub">{{ dm.name }}</span></div>
+        <div class="kpis">
+          <div class="y main"><span class="lbl">{{ t('eyAvgTot', eyr.n) }}</span><span class="v" :class="eyr.avgC">{{ eyr.avgTot }}</span><span class="note">{{ t('eyAvgTotN') }}</span></div>
+          <div class="y"><span class="lbl">{{ t('eyAvgDiv', eyr.n) }}</span><span class="v">{{ eyr.avgYld }}</span><span class="note">{{ t('eyAvgDivN', eyr.avgDiv) }}</span></div>
+          <div class="y" v-if="eyr.held"><span class="lbl">{{ t('eyMine') }}</span><span class="v">{{ eyr.mineLast }}</span><span class="note">{{ t('eyMineN', eyr.held, eyr.lastY) }}</span></div>
+        </div>
+        <div class="tbl">
+          <table class="ey-t">
+            <thead><tr><th>{{ t('eyYear') }}</th><th>{{ t('eyDps') }}</th><th>{{ t('eyYld') }}</th><th class="ey-px">{{ t('eyPx') }}</th><th>{{ t('eyTot') }}</th><th class="ey-lot">{{ eyr.held ? t('eyMineC') : t('eyLot') }}</th></tr></thead>
+            <tbody>
+              <tr v-for="x in eyr.rows" :key="x.y" :class="{ partial: x.partial }">
+                <td>{{ x.yS }}</td>
+                <td>{{ x.div }}<small v-if="x.k">{{ t('eyTimes', x.k) }}</small></td>
+                <td>{{ x.yld }}</td>
+                <td class="ey-px" :class="x.pxC">{{ x.px }}</td>
+                <td class="ey-bar" :class="x.totC"><i :style="{ width: x.w + '%' }"></i><span>{{ x.tot }}</span></td>
+                <td class="ey-lot">{{ x.cash }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint" style="margin-top:10px">{{ t('eyNote') }}</p>
+      </div>
       <p class="det-empty" v-if="!etfo || etfo.kind === 'loading'">{{ t('etfLoading', R.code) }}</p>
       <p class="det-empty no" v-else-if="etfo.kind === 'fail'">{{ t('etfFail', etfo.msg) }}</p>
       <div class="det" v-else>
@@ -1332,6 +1364,10 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budEnter: "Enter a budget or the dividend you want", budTooSmall: "Not enough for 1 share incl. fee",
       budDivEdit: "✎ type the yearly dividend you want", budEnterDiv: "Enter the yearly dividend you want", budNeed: "Budget needed", budSharesNeed: "Shares needed",
       budNeedN: "Gets you {0}/yr: {1} shares × {2} (last 12 months' dividend)",
+      eyH: "What it made each year", eyAvgTot: "Avg total return ({0} yrs)", eyAvgTotN: "Price change + cash paid out, per year",
+      eyAvgDiv: "Avg cash yield ({0} yrs)", eyAvgDivN: "≈ {0} per unit per year", eyMine: "Your cash last full year", eyMineN: "{0} units · paid in {1}",
+      eyYear: "Year", eyDps: "Paid / unit", eyYld: "Cash yield", eyPx: "Price", eyTot: "Total return", eyLot: "Per lot (1,000)", eyMineC: "Your units", eyTimes: "paid {0}×", eyYtd: "{0} YTD",
+      eyNote: "Year = ex-dividend dates in that calendar year. Cash yield = paid ÷ last close of the year before (first close for a fund's first year). Total return = (year-end close − start + paid) ÷ start, payouts not reinvested; before tax and fees. Prices adjusted for splits. ETFs have no EPS: payouts can include capital gains or equalization reserve (收益平準金), not just dividends earned, so check the issuer's breakdown. Source FinMind.",
       etfLoading: "Loading {0}'s holdings…", etfFail: "Couldn't load the ETF's holdings ({0}).", etfAsOf: "Holdings as of {0} · source MoneyDJ",
       etfHold: "Holdings", etfHoldN: "{0} stocks; the rest is futures, cash or bonds", etfTop10: "Top 10 weight", etfTop10N: "Share of the fund in its 10 biggest holdings",
       etfChg: "New / dropped", etfChgN: "vs {0}. ▲▼ = bought / sold beyond the fund-wide share flow ({1}, from subscriptions and redemptions)", etfNoPrev: "Changes show once a second date is seen (first seen {0}).",
@@ -1500,6 +1536,10 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budEnter: "請輸入預算或想要的年股利", budTooSmall: "預算不足以買 1 股（含手續費）",
       budDivEdit: "✎ 輸入想要的年股利", budEnterDiv: "請輸入想要的年股利", budNeed: "所需預算", budSharesNeed: "所需股數",
       budNeedN: "每年可領 {0}：{1} 股 × {2}（近 12 個月股利）",
+      eyH: "歷年賺多少", eyAvgTot: "平均年總報酬（{0} 年）", eyAvgTotN: "價差 + 配息，每年平均",
+      eyAvgDiv: "平均現金殖利率（{0} 年）", eyAvgDivN: "每單位每年約 {0}", eyMine: "您上個完整年度領到", eyMineN: "{0} 單位 · {1} 年配息",
+      eyYear: "年度", eyDps: "每單位配息", eyYld: "現金殖利率", eyPx: "價格", eyTot: "總報酬", eyLot: "每張（1,000 單位）", eyMineC: "您的持股", eyTimes: "配 {0} 次", eyYtd: "{0} 至今",
+      eyNote: "年度 = 除息日所在年份。現金殖利率 = 配息 ÷ 前一年最後收盤價（成立首年用首日收盤）。總報酬 =（年底收盤 − 起始價 + 配息）÷ 起始價，配息不再投入；未扣稅與費用。價格已調整分割。ETF 沒有 EPS：配息可能包含資本利得或收益平準金，不全是收益，請查看投信公布的配息組成。資料來源 FinMind。",
       etfLoading: "正在載入 {0} 的持股…", etfFail: "無法載入 ETF 持股（{0}）。", etfAsOf: "持股資料日期 {0} · 來源 MoneyDJ",
       etfHold: "持股數", etfHoldN: "其中 {0} 檔股票，其餘為期貨、現金或債券", etfTop10: "前十大權重", etfTop10N: "前十大持股佔基金比重",
       etfChg: "新增 / 剔除", etfChgN: "相較 {0}。▲▼ = 扣除全基金申購贖回造成的股數變動（{1}）後的加碼 / 減碼", etfNoPrev: "看到第二個日期後即顯示異動（首次記錄 {0}）。",
@@ -1591,6 +1631,13 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     return out;
   }
 
+  // first and last close per calendar year (ETF yearly return table)
+  function endsByYear(days) {
+    const out = {};
+    days.forEach(x => { const y = +x.date.slice(0, 4); if (!out[y]) out[y] = { first: x.close, firstD: x.date, last: x.close }; else out[y].last = x.close; });
+    return out;
+  }
+
   // par value changes (e.g. NT$10 -> NT$1) and splits change the share; scale earlier prices and dividends to today's share.
   // SplitPrice is fetched with one retry and no fallback: a missed par change would inflate old dividends 10x (5904).
   const parsOf = pv => pv.filter(x => x.before_price > 0 && x.after_price > 0)
@@ -1657,7 +1704,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       code, name: info[0] && info[0].stock_name, type: info[0] && info[0].type, industry: info[0] && info[0].industry_category,
       inds: [...new Set(info.map(x => x.industry_category).filter(Boolean))],
       close: last.close, date: last.date, prev: days.length > 1 ? days[days.length - 2].close : last.close, since: days[0].date,
-      div: ttm.reduce((a, b) => a + b.cash, 0), n: ttm.length, pays, hist, move, hi, lo, per: per[per.length - 1], avgClose: avgCloseByYear(days), pars
+      div: ttm.reduce((a, b) => a + b.cash, 0), n: ttm.length, pays, hist, move, hi, lo, per: per[per.length - 1], avgClose: avgCloseByYear(days), ends: endsByYear(days), pars
     };
   }
 
@@ -2064,6 +2111,33 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       }, { immediate: true });
       // ---- ETF holdings (Financials tab, when the code is an ETF) ----
       const isEtf = computed(() => !!R.value && (R.value.industry === "ETF" || (R.value.inds || []).includes("ETF")));
+      // ---- ETF yearly return: last 5 full years + this year so far, from the lookup's prices and payouts (no extra requests) ----
+      const eyr = computed(() => {
+        const r = R.value;
+        if (!r || !isEtf.value || !r.ends) return null;
+        const y0 = new Date().getFullYear(), E = r.ends, rows = [];
+        const h = hold.value.find(x => x.code === r.code), held = h ? +h.sh || 0 : 0;
+        for (let y = y0; y >= y0 - 5; y--) {
+          if (!E[y]) continue;
+          const partial = y === y0, first = !E[y - 1];
+          const start = first ? E[y].first : E[y - 1].last, end = partial ? r.close : E[y].last;
+          const ps = r.pays.filter(x => +x.ex.slice(0, 4) === y), div = ps.reduce((a, x) => a + x.cash, 0);
+          const tot = (end - start + div) / start;
+          rows.push({ y, partial, st: start, yS: partial ? t("eyYtd", y) : first ? y + "*" : String(y), k: ps.length, dv: div, tv: tot, full: !partial && !first,
+            div: div ? money(+div.toFixed(4)) : "–", yld: pct(div / start), px: signed(end / start - 1, v => pct(v)), pxC: dir(end - start),
+            tot: signed(tot, v => pct(v)), totC: dir(tot), cash: num(Math.round(div * (held || 1000))) });
+        }
+        if (!rows.length) return null;
+        const mx = Math.max(...rows.map(x => Math.abs(x.tv)), 1e-9);
+        rows.forEach(x => { x.w = Math.abs(x.tv) / mx * 100; });
+        const full = rows.filter(x => x.full), n = full.length || 1;
+        const avgTot = full.reduce((a, x) => a + x.tv, 0) / n, avgDiv = full.reduce((a, x) => a + x.dv, 0) / n;
+        const avgYld = full.reduce((a, x) => a + x.dv / x.st, 0) / n;
+        const lastF = full[0];
+        return { rows, n: full.length, held: held ? num(held) : "", avgTot: full.length ? signed(avgTot, v => pct(v)) : "–", avgC: dir(avgTot),
+          avgYld: full.length ? pct(avgYld) : "–", avgDiv: money(+avgDiv.toFixed(3)), lastY: lastF ? lastF.y : "",
+          mineLast: lastF ? num(Math.round(lastF.dv * held)) : "–" };
+      });
       const etf = ref(null);   // { code, kind: loading|fail|ok, data | msg }
       on([tab, R], async () => {
         const r = R.value;
@@ -3117,7 +3191,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       return {
         TABS, TAB_LABEL, lang, t, plural, money, pct, tab, moveTab,
         PF_SUBS, PF_SUB_LABEL, pfSub, moveSub,
-        etf, etfo, isEtf, etfSort, openCode,
+        etf, etfo, isEtf, etfSort, openCode, eyr,
         q, loading, tick, tickParts, go,
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
         watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr, rc, rcHover, rcTip, rcMove, RC_LO, RC_HI, ts, tsp, compact, held,
