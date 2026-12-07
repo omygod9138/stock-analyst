@@ -184,9 +184,25 @@ async function etfPdf(file, raw, ctx, origin) {
   const h = new TextDecoder("latin1").decode(await r.arrayBuffer()), lm = h.match(/href='(\/pdf\/[^']+)'/);
   if (raw) {
     if (!lm) return json({ error: "no report " + m[1] }, 404);
-    const pr = await fetch("https://doc.twse.com.tw" + lm[1], { headers: { "user-agent": "Mozilla/5.0" } });
-    if (!pr.ok) return json({ error: "twse pdf HTTP " + pr.status }, 502);
-    const res = new Response(pr.body, { headers: { "content-type": "application/pdf", "cache-control": "public, max-age=2592000", ...CORS } });
+    // one connection from Cloudflare to doc.twse.com.tw runs at ~20 KB/s, so pull the file as parallel byte ranges
+    const url = "https://doc.twse.com.tw" + lm[1], H = { "user-agent": "Mozilla/5.0" };
+    const probe = await fetch(url, { headers: { ...H, range: "bytes=0-0" } });
+    const total = +(String(probe.headers.get("content-range") || "").split("/")[1] || 0);
+    if (!probe.ok || !total) return json({ error: "twse pdf HTTP " + probe.status }, 502);
+    const N = Math.min(16, Math.max(1, Math.ceil(total / 300000))), step = Math.ceil(total / N);
+    let parts;
+    try {
+      parts = await Promise.all(Array.from({ length: N }, async (_, i) => {
+        const a = i * step, b = Math.min(total, a + step) - 1;
+        for (let k = 0; k < 2; k++) {
+          const r = await fetch(url, { headers: { ...H, range: "bytes=" + a + "-" + b } });
+          if (r.status === 206) { const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length === b - a + 1) return buf; }
+        }
+        throw new Error("range " + a + "-" + b);
+      }));
+    } catch (e) { return json({ error: "twse pdf " + e.message }, 502); }
+    const body = new Uint8Array(total); parts.forEach((x, i) => body.set(x, i * step));
+    const res = new Response(body, { headers: { "content-type": "application/pdf", "cache-control": "public, max-age=2592000", ...CORS } });
     if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   }
