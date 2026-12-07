@@ -14,9 +14,15 @@
 //   GET https://<your-worker>.workers.dev/?etfdiv=0056
 //   -> { code, items: [{ ex, amt, div, int, eq, cg, oth }] }   (ex = YYYY-MM-DD ex-dividend day, amt = NT$ per unit as announced,
 //   div/int/eq/cg/oth = % from dividend income / interest / 收益平準金 / realized capital gains / other; all 0 = not disclosed)
+// And an ETF's audited yearly financial reports (基金財務報告書 on TWSE's 電子資料查詢作業, doc.twse.com.tw):
+//   GET https://<your-worker>.workers.dev/?etfrep=0056
+//   -> { code, issuer, items: [{ y, file }] }   (y = year the report covers; file = annual (Q4) report file name)
+//   GET https://<your-worker>.workers.dev/?etfpdf=2025_04_A00005_D95.pdf  -> 302 to that report's PDF
 const FEED = "https://api.cnyes.com/media/api/v1/newslist/TWS:{code}:STOCK/symbolNews";
 const MIS = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp";
 const FC = "https://www.fundclear.com.tw/api/etf/dividend/query-dividend";
+const FCP = "https://www.fundclear.com.tw/api/etf/product/query";
+const DOC = "https://doc.twse.com.tw/server-java/t57sb01";
 const MDJ = "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfId={code}.TW";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
 
@@ -25,6 +31,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const u0 = new URL(req.url);
     if (u0.searchParams.has("quote")) return quote((u0.searchParams.get("quote") || "").toUpperCase());
+    if (u0.searchParams.has("etfrep")) return etfRep((u0.searchParams.get("etfrep") || "").toUpperCase(), ctx, u0.origin);
+    if (u0.searchParams.has("etfpdf")) return etfPdf(u0.searchParams.get("etfpdf") || "");
     if (u0.searchParams.has("etfdiv")) return etfDiv((u0.searchParams.get("etfdiv") || "").toUpperCase(), ctx, u0.origin);
     if (u0.searchParams.has("etf")) return etf((u0.searchParams.get("etf") || "").toUpperCase(), env, ctx, u0.origin);
     const u = u0, code = (u.searchParams.get("code") || "").toUpperCase(), page = Math.max(1, Math.min(50, +u.searchParams.get("page") || 1));
@@ -121,4 +129,55 @@ async function etfDiv(code, ctx, origin) {
   const res = json({ code, items }, 200, { "cache-control": "public, max-age=21600" });
   if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
+}
+
+// issuer code (A00005 = 元大投信) from the prospectus file name TDCC lists for the ETF, then the issuer's fund-report list
+// on doc.twse.com.tw for the latest year that has one; a fund keeps its file id (D95 = 0056) every year,
+// so earlier years' annual reports are YYYY_04_<issuer>_<id>.<ext>
+async function etfRep(code, ctx, origin) {
+  if (!/^[0-9]{4,6}[A-Z]?$/.test(code)) return json({ error: "bad code" }, 400);
+  const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request(origin + "/?etfrep=" + code);
+  const hit = cache && await cache.match(key);
+  if (hit) return hit;
+  const pr = await fetch(FCP, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json", "user-agent": "Mozilla/5.0", origin: "https://www.fundclear.com.tw", referer: "https://www.fundclear.com.tw/etf/product" },
+    body: JSON.stringify({ _pageSize: 10, _pageNum: 1, column: "", asc: true, searchName: code, etfType: "", etfStatus: "",
+      etfCate: ["國內成分股ETF", "國外成分股ETF", "債券及固定收益ETF", "原型期貨ETF", "槓桿型及反向型ETF", "槓桿型及反向型期貨ETF", "多資產ETF"],
+      minAmount: "0", maxAmount: "99999999", minClosingPrice: "0", maxClosingPrice: "99999", listingDateStart: "", listingDateEnd: "", minBeneficiary: "", maxBeneficiary: "" })
+  });
+  if (!pr.ok) return json({ error: "fundclear HTTP " + pr.status }, 502);
+  const p = ((await pr.json()).list || []).find(x => x.stockNo === code);
+  const im = p && String(p.detail3 || "").match(/_(A\d{5})_/);
+  if (!im) return json({ error: "no issuer for " + code }, 404);
+  const issuer = im[1], y0 = new Date().getFullYear();
+  let id = null, ext = "pdf", last = null;
+  for (const y of [y0 - 1, y0]) {
+    const r = await fetch(DOC + "?step=1&colorchg=1&co_id=" + issuer + "&year=" + (y - 1911) + "&mtype=D", { headers: { "user-agent": "Mozilla/5.0" } });
+    if (!r.ok) return json({ error: "twse doc HTTP " + r.status }, 502);
+    const h = new TextDecoder("latin1").decode(await r.arrayBuffer());
+    const rows = h.split(/<tr[\s>]/i).filter(row => new RegExp(">\\s*" + code + "\\s*<").test(row));
+    for (const row of rows) {
+      const m = row.match(/(\d{4})_(\d{2})_A\d{5}_(D\d+)\.(pdf|zip)/i);
+      if (m) { id = m[3]; ext = m[4].toLowerCase(); if (m[2] === "04") last = +m[1]; else if (!last) last = null; }
+    }
+    if (id && last) break;
+    if (/\xac\x64\xb8\xdf\xb9\x4c\xb6\x71/.test(h)) break;   // big5 查詢過量 (rate limited)
+  }
+  if (!id) return json({ error: "no fund reports for " + code }, 404);
+  const top = last || y0 - 2, items = [];
+  for (let y = top; y > top - 5; y--) items.push({ y, file: y + "_04_" + issuer + "_" + id + "." + ext });
+  const res = json({ code, issuer, items }, 200, { "cache-control": "public, max-age=604800" });
+  if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+// doc.twse.com.tw hands out a fresh copy at /pdf/<name>_<date>_<time>.pdf; send the browser straight there
+async function etfPdf(file) {
+  const m = file.match(/^(\d{4}_\d{2}_(A\d{5})_D\d+\.(?:pdf|zip))$/i);
+  if (!m) return json({ error: "bad file" }, 400);
+  const r = await fetch(DOC + "?step=9&colorchg=1&kind=D&co_id=" + m[2] + "&filename=" + m[1], { headers: { "user-agent": "Mozilla/5.0" } });
+  const h = new TextDecoder("latin1").decode(await r.arrayBuffer()), lm = h.match(/href='(\/pdf\/[^']+)'/);
+  if (!lm) return new Response(null, { status: 302, headers: { location: DOC + "?step=1&colorchg=1&co_id=" + m[2] + "&year=" + (+file.slice(0, 4) - 1911) + "&mtype=D", ...CORS } });
+  return new Response(null, { status: 302, headers: { location: "https://doc.twse.com.tw" + lm[1], ...CORS } });
 }

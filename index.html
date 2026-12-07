@@ -405,6 +405,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .ey-bar i { position: absolute; right: 8px; top: 50%; height: 18px; transform: translateY(-50%); background: currentColor; opacity: .18; border-radius: 3px; max-width: calc(100% - 16px); }
 .ey-bar span { position: relative; font-weight: 600; }
 .eyr { margin-bottom: 18px; }
+.ey-rep { display: block; font-size: 12px; margin-top: 2px; color: var(--accent); text-decoration: none; white-space: nowrap; } .ey-rep:hover { text-decoration: underline; }
 .ey-mix { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 4px; min-width: 70px; background: var(--line); }
 .ey-mix i, .ey-leg i { display: block; height: 100%; }
 .ey-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-top: 14px; }
@@ -753,7 +754,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
             <thead><tr><th>{{ t('eyYear') }}</th><th class="ey-paid">{{ t('eyDps') }}</th><th>{{ t('eyFromD') }}</th><th class="ey-x">{{ t('eyFromG') }}</th><th class="ey-x">{{ t('eyFromQ') }}</th><th class="ey-x">{{ t('eyPx') }}</th><th>{{ t('eyTot') }}</th><th class="ey-x">{{ eyr.held ? t('eyMineC') : t('eyLot') }}</th></tr></thead>
             <tbody>
               <tr v-for="x in eyr.rows" :key="x.y" :class="{ partial: x.partial }">
-                <td>{{ x.yS }}</td>
+                <td>{{ x.yS }}<a v-if="x.rep" class="ey-rep" :href="x.rep" target="_blank" rel="noopener" :title="t('eyRepT', x.y)">{{ t('eyRep') }} ↗</a></td>
                 <td class="ey-paid" :title="x.mixT">{{ x.div }}<small v-if="x.k">{{ t('eyTimes', x.k) }}</small>
                   <span class="ey-mix" v-if="x.dv"><i v-for="sg in x.mix" :key="sg.c" :class="'c-' + sg.c" :style="{ width: sg.w + '%' }"></i></span></td>
                 <td>{{ x.fd }}<small>{{ x.fdY }}</small></td>
@@ -767,6 +768,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           </table>
         </div>
         <p class="hint" style="margin-top:10px">{{ t('eyNote') }}</p>
+        <p class="hint" v-if="eyr.hasRep">{{ t('eyRepN') }}</p>
       </div>
       <p class="det-empty" v-if="!etfo || etfo.kind === 'loading'">{{ t('etfLoading', R.code) }}</p>
       <p class="det-empty no" v-else-if="etfo.kind === 'fail'">{{ t('etfFail', etfo.msg) }}</p>
@@ -1376,6 +1378,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budDivEdit: "✎ type the yearly dividend you want", budEnterDiv: "Enter the yearly dividend you want", budNeed: "Budget needed", budSharesNeed: "Shares needed",
       budNeedN: "Gets you {0}/yr: {1} shares × {2} (last 12 months' dividend)",
       eyH: "What it earned from its holdings", eyEarn: "Earned from holdings' dividends, {0}", eyEarnN: "NT$ {0} per unit of the {1} it paid out ({2})", eyEarnNa: "Not disclosed",
+      eyRep: "Annual report", eyRepT: "Audited {0} financial report (PDF, TWSE): full NT$ income statement",
+      eyRepN: "Annual report = the fund's audited financial statements filed with TWSE (PDF). Its income statement (損益表) has the fund's total NT$ income for the year: dividend income (股利收入), interest, realized and unrealized gains on its holdings, minus fees.",
       eyAvgTot: "Avg total return ({0} yrs)", eyAvgTotN: "Price change + cash paid out, per year",
       eyMine: "Your cash last full year", eyMineN: "{0} units · paid in {1}",
       eyLd: "Dividends from holdings", eyLg: "Gains from selling holdings", eyLq: "收益平準金 (new buyers' money)", eyLu: "Not disclosed",
@@ -1551,6 +1555,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       budDivEdit: "✎ 輸入想要的年股利", budEnterDiv: "請輸入想要的年股利", budNeed: "所需預算", budSharesNeed: "所需股數",
       budNeedN: "每年可領 {0}：{1} 股 × {2}（近 12 個月股利）",
       eyH: "成分股帶來多少收益", eyEarn: "{0} 年成分股股利收入", eyEarnN: "每單位 {0}，占配息 {1} 的 {2}", eyEarnNa: "未揭露",
+      eyRep: "年度財報", eyRepT: "{0} 年經會計師查核的基金財務報告書（PDF，證交所）：完整新台幣損益表",
+      eyRepN: "年度財報 = 基金向證交所申報、經會計師查核的財務報告書（PDF）。其中損益表列出基金全年的新台幣收入：股利收入、利息收入、持股已實現與未實現損益，扣除各項費用。",
       eyAvgTot: "平均年總報酬（{0} 年）", eyAvgTotN: "價差 + 配息，每年平均",
       eyMine: "您上個完整年度領到", eyMineN: "{0} 單位 · {1} 年配息",
       eyLd: "成分股股利", eyLg: "賣股已實現利得", eyLq: "收益平準金（新申購者的錢）", eyLu: "未揭露",
@@ -1830,6 +1836,15 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
     if (!r.ok || !j.items) throw new Error(j.error || "HTTP " + r.status);
     return j.items;
   }
+  // the ETF's audited yearly financial reports (TWSE doc site via the Worker): [{ y, file }]
+  async function etfRepOf(code) {
+    if (!NEWS_RELAY) throw new Error("no relay");
+    const r = await fetch(NEWS_RELAY + "?" + new URLSearchParams({ etfrep: code }));
+    let j; try { j = await r.json(); } catch (e) { throw new Error("HTTP " + r.status); }
+    if (!r.ok || !j.items) throw new Error(j.error || "HTTP " + r.status);
+    return j.items;
+  }
+  const repUrl = file => NEWS_RELAY + "?" + new URLSearchParams({ etfpdf: file });
   async function etfOf(code) {
     if (!NEWS_RELAY) throw new Error("no relay");
     const r = await fetch(NEWS_RELAY + "?" + new URLSearchParams({ etf: code }));
@@ -2147,6 +2162,16 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         catch (err) { next = { code: r.code, kind: "fail", msg: err.message }; }
         if (R.value && R.value.code === r.code) edv.value = next;
       }, { immediate: true });
+      const erp = ref(null);   // { code, kind, items | msg } yearly report files
+      on([tab, R], async () => {
+        const r = R.value;
+        if (tab.value !== "financials" || !isEtf.value || (erp.value && erp.value.code === r.code && erp.value.kind !== "fail")) return;
+        erp.value = { code: r.code, kind: "loading" };
+        let next;
+        try { next = { code: r.code, kind: "ok", items: await etfRepOf(r.code) }; }
+        catch (err) { next = { code: r.code, kind: "fail", msg: err.message }; }
+        if (R.value && R.value.code === r.code) erp.value = next;
+      }, { immediate: true });
       const eyr = computed(() => {
         const r = R.value;
         if (!r || !isEtf.value || !r.ends) return null;
@@ -2171,7 +2196,8 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
           const tot = (end - start + div) / start, base = Math.max(div, known) || 1;
           const mix = [{ c: "d", v: d }, { c: "g", v: g + o }, { c: "q", v: q }, { c: "u", v: u }].filter(x => x.v > 1e-6).map(x => ({ c: x.c, w: x.v / base * 100 }));
           const dash = src === "ok" ? "–" : "…";
-          rows.push({ y, partial, st: start, k: ps.length, dv: div, tv: tot, full: !partial && !first, d, has, mix,
+          const rf = erp.value && erp.value.code === r.code && erp.value.kind === "ok" ? erp.value.items.find(x => x.y === y) : null;
+          rows.push({ y, partial, st: start, rep: rf ? repUrl(rf.file) : "", k: ps.length, dv: div, tv: tot, full: !partial && !first, d, has, mix,
             yS: partial ? t("eyYtd", y) : first ? y + "*" : String(y),
             div: div ? nt(div) : "–", fd: has ? nt(d) : dash, fdY: has ? t("eyOfPx", pct(d / start)) : "",
             fg: has ? nt(g + o) : dash, fq: has ? nt(q) : dash,
@@ -2185,7 +2211,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         const full = rows.filter(x => x.full), n = full.length || 1;
         const avgTot = full.reduce((a, x) => a + x.tv, 0) / n;
         const lastF = full[0], kr = full.find(x => x.has) || rows.find(x => x.has);
-        return { rows, src, srcMsg: ev && ev.msg, n: full.length, held: held ? num(held) : "", avgTot: full.length ? signed(avgTot, v => pct(v)) : "–", avgC: dir(avgTot),
+        return { rows, hasRep: rows.some(x => x.rep), src, srcMsg: ev && ev.msg, n: full.length, held: held ? num(held) : "", avgTot: full.length ? signed(avgTot, v => pct(v)) : "–", avgC: dir(avgTot),
           lastY: lastF ? lastF.y : "", mineLast: lastF ? num(Math.round(lastF.dv * held)) : "–",
           kY: kr ? kr.yS : (lastF ? lastF.y : ""), kEarn: kr ? pct(kr.d / kr.st) : (src === "ok" ? t("eyEarnNa") : "…"),
           kEarnN: kr ? t("eyEarnN", nt(kr.d), nt(kr.dv), pct(kr.dv ? kr.d / kr.dv : 0)) : "" };
