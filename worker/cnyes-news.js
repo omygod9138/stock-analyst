@@ -10,8 +10,13 @@
 //   GET https://<your-worker>.workers.dev/?etf=0056
 //   -> { code, date, items: [{ n, c, w, sh }], prev: { date, items } | null }   (w = weight %, sh = shares held, c = stock code or "")
 //   prev = the previous trading date's holdings, kept in the optional KV namespace bound as ETF_KV (see README).
+// And where an ETF's payouts came from (TDCC 基金資訊觀測站 ETF 配息資訊, no CORS), 2020 on:
+//   GET https://<your-worker>.workers.dev/?etfdiv=0056
+//   -> { code, items: [{ ex, amt, div, int, eq, cg, oth }] }   (ex = YYYY-MM-DD ex-dividend day, amt = NT$ per unit as announced,
+//   div/int/eq/cg/oth = % from dividend income / interest / 收益平準金 / realized capital gains / other; all 0 = not disclosed)
 const FEED = "https://api.cnyes.com/media/api/v1/newslist/TWS:{code}:STOCK/symbolNews";
 const MIS = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp";
+const FC = "https://www.fundclear.com.tw/api/etf/dividend/query-dividend";
 const MDJ = "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfId={code}.TW";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS" };
 
@@ -20,6 +25,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const u0 = new URL(req.url);
     if (u0.searchParams.has("quote")) return quote((u0.searchParams.get("quote") || "").toUpperCase());
+    if (u0.searchParams.has("etfdiv")) return etfDiv((u0.searchParams.get("etfdiv") || "").toUpperCase(), ctx, u0.origin);
     if (u0.searchParams.has("etf")) return etf((u0.searchParams.get("etf") || "").toUpperCase(), env, ctx, u0.origin);
     const u = u0, code = (u.searchParams.get("code") || "").toUpperCase(), page = Math.max(1, Math.min(50, +u.searchParams.get("page") || 1));
     if (!/^[0-9A-Z]{4,6}$/.test(code)) return json({ error: "bad code" }, 400);
@@ -89,6 +95,30 @@ async function etf(code, env, ctx, origin) {
     } catch (e) { /* KV hiccup: answer without history */ }
   }
   const res = json({ code, date, items, prev, kv: !!(env && env.ETF_KV) }, 200, { "cache-control": "public, max-age=1800" });
+  if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+// TDCC's ETF payout list (the 配息資訊 search on fundclear.com.tw/etf/dividend): one POST, every payout since 2020
+async function etfDiv(code, ctx, origin) {
+  if (!/^[0-9]{4,6}[A-Z]?$/.test(code)) return json({ error: "bad code" }, 400);
+  const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request(origin + "/?etfdiv=" + code);
+  const hit = cache && await cache.match(key);
+  if (hit) return hit;
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, "/");
+  const r = await fetch(FC, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json", "user-agent": "Mozilla/5.0", origin: "https://www.fundclear.com.tw", referer: "https://www.fundclear.com.tw/etf/dividend" },
+    body: JSON.stringify({ _pageNum: 1, _pageSize: 200, column: "", asc: true, etfType: "", searchName: code, exDividendDateStart: "2020/01/01", exDividendDateEnd: today, payDateStart: "", payDateEnd: "" })
+  });
+  if (!r.ok) return json({ error: "fundclear HTTP " + r.status }, 502);
+  let j; try { j = await r.json(); } catch (e) { return json({ error: "fundclear bad answer" }, 502); }
+  const n = v => { const f = parseFloat(v); return isFinite(f) ? f : 0; };
+  const items = (j.list || []).filter(x => x.stockNo === code && /^\d{8}$/.test(x.exDivDate || "")).map(x => ({
+    ex: x.exDivDate.slice(0, 4) + "-" + x.exDivDate.slice(4, 6) + "-" + x.exDivDate.slice(6, 8), amt: n(x.disAmount),
+    div: n(x.divDet1), int: n(x.divDet2), eq: n(x.divDet3), cg: n(x.divDet4), oth: n(x.divDet5)
+  })).sort((a, b) => a.ex < b.ex ? -1 : 1);
+  const res = json({ code, items }, 200, { "cache-control": "public, max-age=21600" });
   if (cache && ctx) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
