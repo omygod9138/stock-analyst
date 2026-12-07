@@ -144,7 +144,7 @@ async function etfRep(code, ctx, origin) {
     headers: { "content-type": "application/json", accept: "application/json", "user-agent": "Mozilla/5.0", origin: "https://www.fundclear.com.tw", referer: "https://www.fundclear.com.tw/etf/product" },
     body: JSON.stringify({ _pageSize: 10, _pageNum: 1, column: "", asc: true, searchName: code, etfType: "", etfStatus: "",
       etfCate: ["國內成分股ETF", "國外成分股ETF", "債券及固定收益ETF", "原型期貨ETF", "槓桿型及反向型ETF", "槓桿型及反向型期貨ETF", "多資產ETF"],
-      minAmount: "0", maxAmount: "99999999", minClosingPrice: "0", maxClosingPrice: "99999", listingDateStart: "", listingDateEnd: "", minBeneficiary: "", maxBeneficiary: "" })
+      minAmount: "0", maxAmount: "999999", minClosingPrice: "0", maxClosingPrice: "9999", listingDateStart: "", listingDateEnd: "", minBeneficiary: "", maxBeneficiary: "" })
   });
   if (!pr.ok) return json({ error: "fundclear HTTP " + pr.status }, 502);
   const p = ((await pr.json()).list || []).find(x => x.stockNo === code);
