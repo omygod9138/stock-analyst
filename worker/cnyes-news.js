@@ -185,10 +185,16 @@ async function etfPdf(file, raw, ctx, origin) {
   if (raw) {
     if (!lm) return json({ error: "no report " + m[1] }, 404);
     // one connection from Cloudflare to doc.twse.com.tw runs at ~20 KB/s, so pull the file as parallel byte ranges
-    const url = "https://doc.twse.com.tw" + lm[1], H = { "user-agent": "Mozilla/5.0" };
+    const url = "https://doc.twse.com.tw" + lm[1], H = { "user-agent": "Mozilla/5.0", "accept-encoding": "identity", referer: DOC };
     const probe = await fetch(url, { headers: { ...H, range: "bytes=0-0" } });
     const total = +(String(probe.headers.get("content-range") || "").split("/")[1] || 0);
-    if (!probe.ok || !total) return json({ error: "twse pdf HTTP " + probe.status }, 502);
+    if (probe.status !== 206 || !total) {
+      // server ignored the range: fall back to streaming the whole file
+      if (!probe.ok) return json({ error: "twse pdf HTTP " + probe.status }, 502);
+      const res = new Response(probe.body, { headers: { "content-type": "application/pdf", "x-ranges": "no", ...CORS } });
+      return res;
+    }
+    try { await probe.arrayBuffer(); } catch (e) {}
     const N = Math.min(16, Math.max(1, Math.ceil(total / 300000))), step = Math.ceil(total / N);
     let parts;
     try {
