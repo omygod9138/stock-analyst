@@ -337,6 +337,18 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
 .ladder .rl { font: 600 11px var(--f-mono); }
 .tr-t th, .tr-t td { white-space: nowrap; }
 .tr .hint { margin-top: 10px; }
+.fd i.var { text-transform: none; font-style: italic; }
+.fd-f { margin-top: 10px; font-size: 1.15rem; font-weight: 600; }
+.fd-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; align-items: end; }
+.fd-g { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 8px; margin-top: 12px; display: grid; gap: 2px; }
+.fd-g legend { padding: 0 4px; font-size: .85rem; color: var(--muted); }
+.fd-g label { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+.fd-g label.on { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.fd-g label.off { opacity: .55; cursor: default; }
+.fd-gl { display: grid; } .fd-gl small { color: var(--muted); font-size: .8rem; }
+.fd-c { display: inline-flex; align-items: center; gap: 4px; } .fd-c input { width: 5.5em; }
+.fd-res { margin-top: 12px; border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
+.fd-res .v { font-size: 1.6rem; font-weight: 700; } .fd-calc { font-variant-numeric: tabular-nums; } .fd-res .d { color: var(--muted); }
 .tr-t td small { display: block; font-size: 11px; color: var(--muted); }
 .tr-t tr.hit td:first-child { color: var(--down); font-weight: 600; }
 .tr-sum { margin-top: 12px; }
@@ -562,6 +574,41 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         <div class="y"><span class="lbl">{{ t('avgYld') }}</span><span class="v" id="dAvgY">{{ dm.avgY }}</span><span class="note" id="dAvgYN">{{ dm.avgYN }}</span></div>
         <div class="y"><span class="lbl">{{ t('prDiv') }}</span><span class="v" id="dPr">{{ pr.v }}</span><span class="d" v-if="pr.d" :class="pr.c">{{ pr.d }}</span><span class="note" id="dPrN">{{ pr.n }}</span></div>
         <div class="y"><span class="lbl">{{ t('prFcf') }}</span><span class="v" id="dFcf">{{ pr.fv }}</span><span class="d" v-if="pr.fd" :class="pr.fc">{{ pr.fd }}</span><span class="note" id="dFcfN">{{ pr.fn }}</span></div>
+      </div>
+      <div class="tr fd" id="fd" v-if="fd">
+        <h2>{{ t('fdH') }}</h2>
+        <p class="hint">{{ t('fdIntro') }}</p>
+        <p class="fd-f">D<sub>t</sub> = D<sub>0</sub> × (1 + g)<sup>t</sup></p>
+        <div class="fd-in">
+          <div class="y"><span class="lbl"><i class="var">D<sub>0</sub></i> · {{ t('fdD0') }}</span><span class="v">{{ fd.d0 }}</span></div>
+          <div class="y"><span class="lbl"><i class="var">t</i> · {{ t('fdT') }}</span>
+            <span class="step"><button type="button" :aria-label="t('fdT') + ' −'" :disabled="fdS.t <= 1" @click="fdS.t--">−</button><span id="fdTv">{{ fdS.t }}</span><button type="button" :aria-label="t('fdT') + ' +'" :disabled="fdS.t >= 10" @click="fdS.t++">+</button></span></div>
+        </div>
+        <fieldset class="fd-g">
+          <legend><i class="var">g</i> · {{ t('fdG') }}</legend>
+          <label v-for="o in fd.opts" :key="o.k" :class="{ off: o.g == null && o.k !== 'c', on: fdS.g === o.k }">
+            <input type="radio" name="fdg" :value="o.k" v-model="fdS.g" :disabled="o.g == null && o.k !== 'c'">
+            <span class="fd-gl">{{ o.l }}<small>{{ o.n }}</small></span>
+            <b v-if="o.k !== 'c'" :class="o.g == null ? 'flat' : o.g >= 0 ? 'ok' : 'no'">{{ o.g == null ? '–' : sgnP(o.g) }}</b>
+            <span v-else class="fd-c"><input id="fdC" type="number" inputmode="decimal" step="0.5" v-model="fdS.c" placeholder="5" @focus="fdS.g = 'c'">%</span>
+          </label>
+        </fieldset>
+        <template v-if="fd.res">
+          <div class="fd-res">
+            <span class="lbl">{{ t('fdRes', fd.res.y) }}</span>
+            <span class="v" id="fdV">{{ fd.res.v }}</span>
+            <span class="fd-calc" id="fdCalc">{{ fd.res.calc }}</span>
+            <span class="d">{{ fd.res.yld }}<template v-if="fd.res.mine"> · {{ fd.res.mine }}</template></span>
+          </div>
+          <div class="tbl" v-if="fd.rows.length > 1">
+            <table class="tr-t fd-t">
+              <thead><tr><th>t</th><th>{{ t('fdYr') }}</th><th>{{ t('fdDps') }}</th><th>{{ t('fdYld') }}</th><th v-if="fd.sh">{{ t('fdMine', fd.shS) }}</th></tr></thead>
+              <tbody><tr v-for="x in fd.rows" :key="x.t"><td>{{ x.t }}</td><td>{{ x.y }}</td><td>{{ x.v }}</td><td>{{ x.yld }}</td><td v-if="fd.sh">{{ x.tot }}</td></tr></tbody>
+            </table>
+          </div>
+        </template>
+        <p class="hint no" v-else>{{ t('fdNoG') }}</p>
+        <p class="hint">{{ t('fdNote') }}</p>
       </div>
       <div class="rc" id="rc" v-if="rc">
         <h2>{{ t('rcH') }}</h2>
@@ -1390,7 +1437,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       nowBelow: "✓ now {0} below it", nowAbove: "✗ now {0} ({1}) above", noDiv12: "No dividend in the last 12 months", na: "n/a",
       yldN: "{0} cash in the last 12 months ({1} payout{2}) ÷ price",
       pe: "P/E ratio", peNone: "Not published for this code (ETFs have none).", peOk: "Price ÷ last 4 quarters' EPS", peNeg: "Last 4 quarters' EPS is negative",
-      avgAnn: "Avg annual dividend", prDiv: "Predicted dividend", prFcf: "Free cash flow cover", prLoad: "Loading earnings…", prFail: "Couldn't load earnings: {0}", prEtf: "No EPS for ETFs and funds.", prNoPay: "No payout history to base a ratio on.", prLoss: "Last 4 quarters' EPS is {0} (a loss), so no prediction.", prYld: "{0} yield at today's price", prN: "Last 4 quarters' EPS {0} × payout ratio {1}. Payout = dividends paid ÷ prior year's EPS ({2}). An estimate; the board decides.", prFcfV: "{0} of FCF", prFcfN: "{0} FCF per share {1} (operating cash flow {2} − capex {3}). Above 100%, the dividend isn't covered by cash.", prFcfNone: "No cash flow data.", prFcfBank: "Not meaningful for banks and insurers: their operating cash flow swings with deposits and loans.", prFcfNeg: "{0} free cash flow was negative ({1}), so the dividend would be paid from cash or debt.", avgYld: "Avg dividend yield", avgYldN: "{0} avg dividend {1} ÷ price {2}. Average of each year's yield on that year's average close: {3}", avgYldN0: "{0} avg dividend {1} ÷ price {2}.", avgAnnN: "Last 5 full years ({0}–{1}); all {2} paying years: {3}",
+      avgAnn: "Avg annual dividend", prDiv: "Predicted dividend", nxLoad: "Loading analyst estimates…", fdH: "Future dividend estimate", fdIntro: "Grows today's dividend by a yearly growth rate g for t years. Pick where g comes from.", fdD0: "last 12 months paid", fdT: "years ahead", fdG: "growth rate per year", fdH5: "Past 5 years' dividend growth", fdH3: "Past 3 years' dividend growth", fdHistN: "{0} paid {1} → {2} paid {3}, per year", fdHistNa: "No dividend in {0} to compare.", fdA: "Analysts' expected EPS growth", fdAN: "{0} EPS {1} → {2} EPS {3} (FactSet median, {4} analysts)", fdANa: "No analyst estimates for this stock.", fdRoe: "ROE × (1 − payout)", fdRoeN: "ROE {0} × (1 − payout {1}). ROE = last 4 qtrs net income {2} ÷ avg equity {3}; payout = {4} ÷ last 4 qtrs EPS {5}", fdRoeNa: "Needs earnings and equity data.", fdC: "Your own rate", fdCN: "Type a % (negative for a cut).", fdRes: "Estimated dividend in {0}", fdCalc: "{0} × (1 {1})^{2} = {3}", fdYr: "Year", fdDps: "Dividend / sh", fdYld: "Yield at today's price", fdMine: "Your {0} sh", fdMineV: "your {0} shares: {1} / yr, {2} on cost", fdNoG: "This growth rate isn't available. Pick another.", fdNote: "D0 = cash dividends paid in the last 12 months (ex-dividend dates). Past growth uses full calendar years. Analysts' EPS growth assumes the payout ratio stays the same. Before tax and the 2.11% NHI premium. An estimate; the board decides.", prFcf: "Free cash flow cover", prLoad: "Loading earnings…", prFail: "Couldn't load earnings: {0}", prEtf: "No EPS for ETFs and funds.", prNoPay: "No payout history to base a ratio on.", prLoss: "Last 4 quarters' EPS is {0} (a loss), so no prediction.", prYld: "{0} yield at today's price", prN: "Last 4 quarters' EPS {0} × payout ratio {1}. Payout = dividends paid ÷ prior year's EPS ({2}). An estimate; the board decides.", prFcfV: "{0} of FCF", prFcfN: "{0} FCF per share {1} (operating cash flow {2} − capex {3}). Above 100%, the dividend isn't covered by cash.", prFcfNone: "No cash flow data.", prFcfBank: "Not meaningful for banks and insurers: their operating cash flow swings with deposits and loans.", prFcfNeg: "{0} free cash flow was negative ({1}), so the dividend would be paid from cash or debt.", avgYld: "Avg dividend yield", avgYldN: "{0} avg dividend {1} ÷ price {2}. Average of each year's yield on that year's average close: {3}", avgYldN0: "{0} avg dividend {1} ÷ price {2}.", avgAnnN: "Last 5 full years ({0}–{1}); all {2} paying years: {3}",
       range: "All-time price range", low: "low", high: "high", now: "now ",
       rangeN: "Daily high/low since {0}, not adjusted for dividends. ", rangeAdj: "Prices and dividends before {0} are scaled for par value changes / splits. ",
       rangeNow: "Now {0} below the high, {1} above the low.",
@@ -1586,7 +1633,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
       nowBelow: "✓ 目前低於此價 {0}", nowAbove: "✗ 目前高於此價 {0}（{1}）", noDiv12: "近 12 個月沒有配息", na: "無",
       yldN: "近 12 個月現金股利 {0}（配 {1} 次）÷ 股價",
       pe: "本益比", peNone: "此代號沒有公布本益比（ETF 沒有）。", peOk: "股價 ÷ 近 4 季 EPS", peNeg: "近 4 季 EPS 為負",
-      avgAnn: "平均年股利", prDiv: "預估股利", prFcf: "自由現金流覆蓋", prLoad: "正在載入獲利資料…", prFail: "無法載入獲利資料：{0}", prEtf: "ETF 與基金沒有 EPS。", prNoPay: "沒有足夠的配息紀錄可計算配發率。", prLoss: "近 4 季 EPS 為 {0}（虧損），無法預估。", prYld: "以目前股價計算殖利率 {0}", prN: "近 4 季 EPS {0} × 配發率 {1}。配發率 = 當年配息 ÷ 前一年 EPS（{2}）。僅供估算，實際由董事會決定。", prFcfV: "占 FCF {0}", prFcfN: "{0} 每股自由現金流 {1}（營業現金流 {2} − 資本支出 {3}）。超過 100% 代表股利沒有現金支撐。", prFcfNone: "沒有現金流量資料。", prFcfBank: "不適用於銀行與保險：營業現金流隨存放款大幅波動。", prFcfNeg: "{0} 自由現金流為負（{1}），股利需動用現金或借款支付。", avgYld: "平均殖利率", avgYldN: "{0} 平均股利 {1} ÷ 股價 {2}。各年股利 ÷ 當年平均收盤價的平均：{3}", avgYldN0: "{0} 平均股利 {1} ÷ 股價 {2}。", avgAnnN: "近 5 個完整年度（{0}–{1}）；全部 {2} 個配息年度：{3}",
+      avgAnn: "平均年股利", prDiv: "預估股利", nxLoad: "正在載入分析師預估…", fdH: "未來股利估算", fdIntro: "以每年成長率 g 將目前股利往後推算 t 年。請選擇 g 的來源。", fdD0: "近 12 個月配發", fdT: "往後年數", fdG: "每年成長率", fdH5: "近 5 年股利成長", fdH3: "近 3 年股利成長", fdHistN: "{0} 年配發 {1} → {2} 年配發 {3}，年化", fdHistNa: "{0} 年沒有配息可比較。", fdA: "分析師預估 EPS 成長", fdAN: "{0} 年 EPS {1} → {2} 年 EPS {3}（FactSet 中位數，{4} 位分析師）", fdANa: "此股票沒有分析師預估。", fdRoe: "ROE × (1 − 配發率)", fdRoeN: "ROE {0} × (1 − 配發率 {1})。ROE = 近 4 季淨利 {2} ÷ 平均股東權益 {3}；配發率 = {4} ÷ 近 4 季 EPS {5}", fdRoeNa: "需要獲利與股東權益資料。", fdC: "自訂成長率", fdCN: "輸入 %（負數代表減少）。", fdRes: "{0} 年預估股利", fdCalc: "{0} × (1 {1})^{2} = {3}", fdYr: "年度", fdDps: "每股股利", fdYld: "以目前股價計算殖利率", fdMine: "你的 {0} 股", fdMineV: "你的 {0} 股：每年 {1}，成本殖利率 {2}", fdNoG: "此成長率無法取得，請選擇其他來源。", fdNote: "D0 = 近 12 個月現金股利（依除息日）。歷史成長以完整年度計算。分析師 EPS 成長假設配發率不變。未扣稅及 2.11% 二代健保補充保費。僅供估算，實際由董事會決定。", prFcf: "自由現金流覆蓋", prLoad: "正在載入獲利資料…", prFail: "無法載入獲利資料：{0}", prEtf: "ETF 與基金沒有 EPS。", prNoPay: "沒有足夠的配息紀錄可計算配發率。", prLoss: "近 4 季 EPS 為 {0}（虧損），無法預估。", prYld: "以目前股價計算殖利率 {0}", prN: "近 4 季 EPS {0} × 配發率 {1}。配發率 = 當年配息 ÷ 前一年 EPS（{2}）。僅供估算，實際由董事會決定。", prFcfV: "占 FCF {0}", prFcfN: "{0} 每股自由現金流 {1}（營業現金流 {2} − 資本支出 {3}）。超過 100% 代表股利沒有現金支撐。", prFcfNone: "沒有現金流量資料。", prFcfBank: "不適用於銀行與保險：營業現金流隨存放款大幅波動。", prFcfNeg: "{0} 自由現金流為負（{1}），股利需動用現金或借款支付。", avgYld: "平均殖利率", avgYldN: "{0} 平均股利 {1} ÷ 股價 {2}。各年股利 ÷ 當年平均收盤價的平均：{3}", avgYldN0: "{0} 平均股利 {1} ÷ 股價 {2}。", avgAnnN: "近 5 個完整年度（{0}–{1}）；全部 {2} 個配息年度：{3}",
       range: "歷史價格區間", low: "最低", high: "最高", now: "目前 ",
       rangeN: "自 {0} 起的每日最高 / 最低價，未做除息調整。", rangeAdj: "{0} 之前的股價與股利已依面額變更 / 分割調整。",
       rangeNow: "目前比最高價低 {0}，比最低價高 {1}。",
@@ -2591,7 +2638,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         // completed pay years whose prior-year EPS is known and positive; last 3
         const ys = Object.keys(epsY).map(Number).filter(y => y + 1 < thisYear && epsY[y] > 0).slice(-3);
         const ttm = D.ttm ? D.dates.slice(-4).reduce((s, d) => s + epsQ(d), 0) : null;
-        const o = {};
+        const o = { ttm };
         if (ttm == null) Object.assign(o, { v: t("na"), n: t("prEtf") });
         else if (ttm <= 0) Object.assign(o, { v: t("na"), n: t("prLoss", money(+ttm.toFixed(2))) });
         else if (!ys.length) Object.assign(o, { v: t("na"), n: t("prNoPay") });
@@ -2615,6 +2662,95 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
               fn: t("prFcfN", fy.y, money(+fps.toFixed(2)), compact(ocf), compact(-capex)) });
           }
         }
+        return o;
+      });
+      // analyst EPS estimates (FactSet median per fiscal year, cnyes via Worker ?est=) for the expected-growth option
+      const est = ref(null);   // { code, kind: loading|fail|ok, items }
+      on([tab, R], async () => {
+        const r = R.value;
+        if (tab.value !== "detail" || !r || r.industry === "ETF" || (r.inds || []).includes("ETF") || !NEWS_RELAY || (est.value && est.value.code === r.code && est.value.kind !== "fail")) return;
+        est.value = { code: r.code, kind: "loading" };
+        let next;
+        try {
+          const j = await (await fetch(NEWS_RELAY + "?" + new URLSearchParams({ est: r.code }))).json();
+          next = { code: r.code, kind: "ok", items: (j.items || {})[r.code] || [] };
+        } catch (err) { next = { code: r.code, kind: "fail", msg: err.message }; }
+        if (R.value && R.value.code === r.code) est.value = next;
+      }, { immediate: true });
+      // ---- dividend growth model: D1 = D0 × (1 + g), g = ROE × (1 − payout ratio) (sustainable growth rate) ----
+      // D0 = cash paid in the last 12 months; ROE = last 4 quarters' net income ÷ average equity (latest and ~1 yr earlier);
+      // payout = D0 ÷ last 4 quarters' EPS (par-adjusted, from pr)
+      const dg = computed(() => {
+        const r = R.value, p = pr.value, f = fin.value;
+        if (!r || r.industry === "ETF" || (r.inds || []).includes("ETF")) return null;
+        const y = new Date().getFullYear() + 1;
+        if (!f || f.code !== r.code || f.kind === "loading") return { y, v: "…", n: t("prLoad") };
+        if (f.kind === "fail") return { y, v: t("na"), n: t("prFail", f.msg) };
+        if (!(r.div > 0)) return { y, v: t("na"), n: t("dgNoDiv") };
+        if (p.ttm == null) return { y, v: t("na"), n: t("prEtf") };
+        if (!(p.ttm > 0)) return { y, v: t("na"), n: t("prLoss", money(+p.ttm.toFixed(2))) };
+        const D = f.data, last4 = D.dates.slice(-4);
+        const ni = last4.reduce((s, d) => { const v = D.q[d]; return s + (v.EquityAttributableToOwnersOfParent ?? v.IncomeAfterTaxes ?? v.IncomeAfterTax ?? 0); }, 0);
+        const eqOf = b => b.EquityAttributableToOwnersOfParent ?? b.Equity;
+        const B = (D.bsAll || []).filter(b => eqOf(b) > 0);
+        if (!B.length) return { y, v: t("na"), n: t("dgNoEq") };
+        const e1 = B[B.length - 1], yAgo = iso(new Date(new Date(e1.date).getTime() - 360 * 864e5));
+        const e0 = [...B].reverse().find(b => b.date <= yAgo) || e1, eq = (eqOf(e1) + eqOf(e0)) / 2;
+        const roe = ni / eq, pay = r.div / p.ttm, g = roe * (1 - pay), d1 = r.div * (1 + g);
+        const f2 = x => money(+x.toFixed(2));
+        return { y, dps: d1, v: f2(d1), d: t("prYld", pct(d1 / r.close)), c: g >= 0 ? "ok" : "no",
+          f: t("dgFv", f2(d1), f2(r.div), pct(g), pct(roe), pct(pay)),
+          n: t("dgN", f2(r.div), compact(ni), compact(eq), e0.date, e1.date, f2(r.div), f2(p.ttm)) + (pay > 1 ? " " + t("dgOver") : "") + " " + t("dgNote") };
+      });
+      // ---- future dividend: D_t = D0 × (1 + g)^t (compounded dividend growth; user's formula 2026-12-08) ----
+      // D0 = cash paid in the last 12 months; g from: past dividend growth (5 / 3-yr CAGR of full calendar years),
+      // analysts' EPS growth (FactSet median, this FY → next FY), ROE × (1 − payout) (sustainable growth), or the user's own %
+      const fdSaved = (() => { try { return JSON.parse(store.get("fdv") || "{}"); } catch (e) { return {}; } })();
+      const fdS = reactive(Object.assign({ t: 1, g: "h5", c: "" }, fdSaved));
+      on(() => ({ ...fdS }), v => store.set("fdv", JSON.stringify(v)), { deep: true });
+      const sgnP = v => (v >= 0 ? "+" : "") + pct(v);
+      const fd = computed(() => {
+        const r = R.value;
+        if (!r || r.industry === "ETF" || (r.inds || []).includes("ETF") || !(r.div > 0)) return null;
+        const y0 = new Date().getFullYear(), f2 = x => money(+x.toFixed(2)), opts = [];
+        // past dividend growth: cash paid per calendar year (ex-dividend date), full years only
+        const divY = {}; (r.pays || []).forEach(x => { const y = +x.ex.slice(0, 4); divY[y] = (divY[y] || 0) + x.cash; });
+        const cagr = n => { const a = divY[y0 - 1 - n], b = divY[y0 - 1]; return a > 0 && b > 0 ? { g: Math.pow(b / a, 1 / n) - 1, n: t("fdHistN", y0 - 1 - n, f2(a), y0 - 1, f2(b)) } : { g: null, n: t("fdHistNa", y0 - 1 - n) }; };
+        const h5 = cagr(5), h3 = cagr(3);
+        opts.push({ k: "h5", l: t("fdH5"), ...h5 }, { k: "h3", l: t("fdH3"), ...h3 });
+        // analysts' expected growth: next FY EPS ÷ this FY EPS − 1
+        const e = est.value, rows = e && e.code === r.code && e.kind === "ok" ? e.items : [];
+        const row = y => rows.find(x => x.y === y && x.n > 0 && x.med > 0);
+        const a0 = row(y0), a1 = row(y0 + 1);
+        opts.push({ k: "a", l: t("fdA"), g: a0 && a1 ? a1.med / a0.med - 1 : null,
+          n: a0 && a1 ? t("fdAN", y0, f2(a0.med), y0 + 1, f2(a1.med), a1.n) : e && e.kind === "loading" ? t("nxLoad") : t("fdANa") });
+        // sustainable growth: ROE × (1 − payout); ROE = last 4 quarters' net income ÷ average equity, payout = D0 ÷ last 4 quarters' EPS
+        const p = pr.value, fv = fin.value;
+        let roe = { g: null, n: fv && fv.kind === "loading" ? t("prLoad") : t("fdRoeNa") };
+        if (fv && fv.kind === "ok" && fv.code === r.code && p.ttm > 0) {
+          const D = fv.data, ni = D.dates.slice(-4).reduce((s, d) => { const v = D.q[d]; return s + (v.EquityAttributableToOwnersOfParent ?? v.IncomeAfterTaxes ?? v.IncomeAfterTax ?? 0); }, 0);
+          const eqOf = b => b.EquityAttributableToOwnersOfParent ?? b.Equity;
+          const B = (D.bsAll || []).filter(b => eqOf(b) > 0);
+          if (B.length) {
+            const e1 = B[B.length - 1], yAgo = iso(new Date(new Date(e1.date).getTime() - 360 * 864e5));
+            const e0 = [...B].reverse().find(b => b.date <= yAgo) || e1, eq = (eqOf(e1) + eqOf(e0)) / 2;
+            const R0 = ni / eq, pay = r.div / p.ttm;
+            roe = { g: R0 * (1 - pay), n: t("fdRoeN", pct(R0), pct(pay), compact(ni), compact(eq), f2(r.div), f2(p.ttm)) };
+          }
+        }
+        opts.push({ k: "r", l: t("fdRoe"), ...roe });
+        const cg = fdS.c === "" || fdS.c == null || !isFinite(+fdS.c) ? null : +fdS.c / 100;
+        opts.push({ k: "c", l: t("fdC"), g: cg, n: t("fdCN") });
+        const sel = opts.find(o => o.k === fdS.g) || opts[0], g = sel.g, sh = held.value ? +held.value.sh || 0 : 0;
+        const o = { opts, d0: f2(r.div), sh, shS: num(sh), rows: [], res: null };
+        if (g == null) return o;
+        for (let k = 1; k <= fdS.t; k++) {
+          const d = r.div * Math.pow(1 + g, k);
+          o.rows.push({ t: k, y: y0 + k, d, v: f2(d), yld: pct(d / r.close), tot: sh ? num(Math.round(d * sh)) : "" });
+        }
+        const L = o.rows[o.rows.length - 1];
+        o.res = { y: L.y, v: L.v, yld: t("prYld", L.yld), calc: t("fdCalc", f2(r.div), (g >= 0 ? "+ " : "− ") + pct(Math.abs(g)), fdS.t, L.v),
+          mine: sh ? t("fdMineV", num(sh), num(Math.round(L.d * sh)), held.value.cost > 0 ? pct(L.d / held.value.cost) : "–") : "" };
         return o;
       });
       // ---- Rally check: is a rise that pushed the yield under 4% cyclical or real growth? ----
@@ -3583,7 +3719,7 @@ h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: v
         etf, etfo, isEtf, etfSort, openCode, eyr, edv, eiBusy, eiMsg, readInc,
         q, loading, tick, tickParts, go,
         R, dm, splitOpen, tipY, tipParts, tgt, stepTgt, setBars, dense, budget, bud, budMode, budgetIn, divIn, tr, tp,
-        watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr, rc, rcHover, rcTip, rcMove, RC_LO, RC_HI, ts, tsp, compact, held,
+        watch, wlMsg, removeWatch, wlBudget, wlSort, wlCmp, wlRows, exportWatch, importWatch, openWatch, fo, pr, fd, fdS, sgnP, rc, rcHover, rcTip, rcMove, RC_LO, RC_HI, ts, tsp, compact, held,
         news, newsList, newsForumN, newsHideForum, moreNews, NEWS_DAYS,
         bonds, bdIn, bdMsg, BD_CUR, BD_FQ, addBond, removeBond, bdRows, bdTot, bdFx, bdCal,
         ovPool, ovCodes, toggleOv, ovRes, ovPair,
